@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS-Streifen</title>
+<meta name="claude:search" content="Ein Quadrat aus zwölf einfarbigen, erdfarbenen Streifen, mit CSS gezeichnet. Die Streifen sind ungleich dick und schlängeln sich asymmetrisch und glatt, ohne sich je zu kreuzen; drei Muster und Asymmetrie-Stufen sind wählbar. Auf Wunsch reagieren sie auf Ton aus Mikrofon oder Audiodatei, wie ein Musik-Visualizer. Einstellungen für Bild und Ton lassen sich getrennt als Presets speichern. Ein Insight-Kasten zeigt den CSS-Code. Erinnert an Sedimentschichten oder Marmorpapier.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: ruhig, handwerklich, ein Objekt im Mittelpunkt
+   IDEA: ein Stück Stoff, an dessen einem Faden man zieht und die Nachbarn folgen
+   PICTURE: das 320px-Quadrat aus zwölf einfarbigen Bändern, daneben der Blick unter die Haube
+   COLOUR and TYPE: Erde, Ton, Ocker, Moos auf warmem Papier; Work Sans, Code in JetBrains Mono
+   LAYOUT: links Quadrat + Schalter, rechts Insight; unter 860px alles in einer Spalte */
+@property --ph{syntax:"<angle>";inherits:true;initial-value:0deg}
+@property --k{syntax:"<angle>";inherits:true;initial-value:360deg}
+@property --A{syntax:"<percentage>";inherits:true;initial-value:4.5%}
+@property --lift{syntax:"<percentage>";inherits:true;initial-value:0%}
+@property --U{syntax:"<number>";inherits:true;initial-value:1}
+@property --y{syntax:"<percentage>";inherits:false;initial-value:0%}
+@property --L{syntax:"<percentage>";inherits:false;initial-value:0%}
+@property --R1{syntax:"<percentage>";inherits:false;initial-value:0%}
+@property --R2{syntax:"<percentage>";inherits:false;initial-value:0%}
+@property --R3{syntax:"<percentage>";inherits:false;initial-value:0%}
+@property --Q1{syntax:"<percentage>";inherits:false;initial-value:0%}
+@property --Q2{syntax:"<percentage>";inherits:false;initial-value:0%}
+@property --Q3{syntax:"<percentage>";inherits:false;initial-value:0%}
+@property --P1{syntax:"<angle>";inherits:false;initial-value:0deg}
+@property --P2{syntax:"<angle>";inherits:false;initial-value:0deg}
+@property --P3{syntax:"<angle>";inherits:false;initial-value:0deg}
+@property --T1{syntax:"<angle>";inherits:false;initial-value:0deg}
+@property --T2{syntax:"<angle>";inherits:false;initial-value:0deg}
+@property --T3{syntax:"<angle>";inherits:false;initial-value:0deg}
+@property --n1{syntax:"<number>";inherits:true;initial-value:1}
+@property --n2{syntax:"<number>";inherits:true;initial-value:1}
+@property --n3{syntax:"<number>";inherits:true;initial-value:1}
+@property --b1{syntax:"<angle>";inherits:true;initial-value:0deg}
+@property --b2{syntax:"<angle>";inherits:true;initial-value:0deg}
+@property --b3{syntax:"<angle>";inherits:true;initial-value:0deg}
+@property --o1{syntax:"<angle>";inherits:true;initial-value:0deg}
+@property --o2{syntax:"<angle>";inherits:true;initial-value:0deg}
+@property --o3{syntax:"<angle>";inherits:true;initial-value:0deg}
+@property --f{syntax:"<number>";inherits:false;initial-value:0}
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3ede3,#1d1813);--ink:light-dark(#2a1f17,#eee3d2);
+  --mute:light-dark(#6e5f50,#a99883);--line:light-dark(#d9cdb9,#3a3028);
+  --chip:light-dark(#fffaf2,#29211a);--on:light-dark(#5b3a29,#d8b07a);--onink:light-dark(#fff8ee,#1d1813);
+  --card:light-dark(#fffaf2,#251e18);--code:light-dark(#f1e8da,#1a1510);--hl:light-dark(#9c3f1d,#e0a46a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+.app{--sel:5;--dur:6s;--A:4.5%;--k:360deg;max-width:1040px;margin:0 auto;padding:clamp(24px,5vw,56px) max(5vw,16px) 48px}
+header{text-align:center;margin-bottom:28px}
+h1{font-size:clamp(32px,6vw,44px);line-height:1.05;margin:0;font-weight:600;text-wrap:balance}
+.lead{margin:8px auto 0;color:var(--mute);max-width:52ch}
+.grid{display:grid;gap:32px;align-items:start}
+@media(min-width:860px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+.left{display:grid;gap:26px;justify-items:center}
+input{position:absolute;opacity:0;pointer-events:none}
+
+/* ---- Das Quadrat: 12 gestapelte, einfarbige Ebenen ---- */
+.frame.drop{outline:3px dashed var(--on);outline-offset:6px}
+.frame{width:min(320px,100%);aspect-ratio:1;border-radius:6px;overflow:hidden;background:#3b2a20;
+  box-shadow:0 18px 40px -18px rgba(40,25,15,.55),0 2px 6px rgba(40,25,15,.25)}
+.app:has(.w:focus-visible) .frame{outline:3px solid var(--on);outline-offset:4px}
+.stack{--au:1;--ab:1;--W0:0;--W1:0;--W2:0;position:relative;width:100%;height:100%;transition:rotate .9s cubic-bezier(.3,.7,.2,1),--A .6s,--k .8s,--U 1s,--n1 1.2s,--n2 1.2s,--n3 1.2s,--b1 1.2s,--b2 1.2s,--b3 1.2s,--o1 1.2s,--o2 1.2s,--o3 1.2s;--U:1;--G1:3%;--G2:1.6%}
+.s{position:absolute;inset:0;background:var(--c);cursor:pointer;
+  --s0:0%;--s1:0%;--s2:0%;
+  --V:min(1.6, var(--U) * var(--au));
+  --d:max(var(--sel) - var(--i), var(--i) - var(--sel) - 1, 0);
+  --f:calc(1 / (1 + var(--d) * var(--d) * .08));
+  transition:--f .7s cubic-bezier(.3,.7,.2,1),--y 1.2s,--L 1.2s,--R1 1.2s,--R2 1.2s,--R3 1.2s,--Q1 1.2s,--Q2 1.2s,--Q3 1.2s,--P1 1.2s,--P2 1.2s,--P3 1.2s,--T1 1.2s,--T2 1.2s,--T3 1.2s;
+  clip-path:polygon(0.0% calc((var(--y) + var(--G1) * sin(var(--ph) + 0.0deg) * 0.3 + var(--G2) * sin(0.0deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.0)) + var(--V) * (var(--L) * -1.0 + var(--R1) * sin(var(--n1) * 0.0deg + var(--ph) * 1 + var(--b1) * sin(0.0deg + var(--o1)) + var(--P1)) + -1.0 * var(--Q1) * sin(var(--n1) * 0.0deg + var(--ph) * 1 + var(--b1) * sin(0.0deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 0.0deg + var(--ph) * -1 + var(--b2) * sin(0.0deg + var(--o2)) + var(--P2)) + -1.0 * var(--Q2) * sin(var(--n2) * 0.0deg + var(--ph) * -1 + var(--b2) * sin(0.0deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 0.0deg + var(--ph) * 2 + var(--b3) * sin(0.0deg + var(--o3)) + var(--P3)) + -1.0 * var(--Q3) * sin(var(--n3) * 0.0deg + var(--ph) * 2 + var(--b3) * sin(0.0deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(0.0deg) + var(--s2) * sin(0.0deg)) / (1 + var(--W0) + var(--W1) * cos(0.0deg) + var(--W2) * sin(0.0deg))),1.5625% calc((var(--y) + var(--G1) * sin(var(--ph) + 3.375deg) * 0.3219 + var(--G2) * sin(9.562deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.01562)) + var(--V) * (var(--L) * -0.96875 + var(--R1) * sin(var(--n1) * 5.625deg + var(--ph) * 1 + var(--b1) * sin(5.625deg + var(--o1)) + var(--P1)) + -0.96875 * var(--Q1) * sin(var(--n1) * 5.625deg + var(--ph) * 1 + var(--b1) * sin(5.625deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 5.625deg + var(--ph) * -1 + var(--b2) * sin(5.625deg + var(--o2)) + var(--P2)) + -0.96875 * var(--Q2) * sin(var(--n2) * 5.625deg + var(--ph) * -1 + var(--b2) * sin(5.625deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 5.625deg + var(--ph) * 2 + var(--b3) * sin(5.625deg + var(--o3)) + var(--P3)) + -0.96875 * var(--Q3) * sin(var(--n3) * 5.625deg + var(--ph) * 2 + var(--b3) * sin(5.625deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(5.625deg) + var(--s2) * sin(5.625deg)) / (1 + var(--W0) + var(--W1) * cos(5.625deg) + var(--W2) * sin(5.625deg))),3.125% calc((var(--y) + var(--G1) * sin(var(--ph) + 6.75deg) * 0.3438 + var(--G2) * sin(19.125deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.03125)) + var(--V) * (var(--L) * -0.9375 + var(--R1) * sin(var(--n1) * 11.25deg + var(--ph) * 1 + var(--b1) * sin(11.25deg + var(--o1)) + var(--P1)) + -0.9375 * var(--Q1) * sin(var(--n1) * 11.25deg + var(--ph) * 1 + var(--b1) * sin(11.25deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 11.25deg + var(--ph) * -1 + var(--b2) * sin(11.25deg + var(--o2)) + var(--P2)) + -0.9375 * var(--Q2) * sin(var(--n2) * 11.25deg + var(--ph) * -1 + var(--b2) * sin(11.25deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 11.25deg + var(--ph) * 2 + var(--b3) * sin(11.25deg + var(--o3)) + var(--P3)) + -0.9375 * var(--Q3) * sin(var(--n3) * 11.25deg + var(--ph) * 2 + var(--b3) * sin(11.25deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(11.25deg) + var(--s2) * sin(11.25deg)) / (1 + var(--W0) + var(--W1) * cos(11.25deg) + var(--W2) * sin(11.25deg))),4.6875% calc((var(--y) + var(--G1) * sin(var(--ph) + 10.125deg) * 0.3656 + var(--G2) * sin(28.687deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.04688)) + var(--V) * (var(--L) * -0.90625 + var(--R1) * sin(var(--n1) * 16.875deg + var(--ph) * 1 + var(--b1) * sin(16.875deg + var(--o1)) + var(--P1)) + -0.90625 * var(--Q1) * sin(var(--n1) * 16.875deg + var(--ph) * 1 + var(--b1) * sin(16.875deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 16.875deg + var(--ph) * -1 + var(--b2) * sin(16.875deg + var(--o2)) + var(--P2)) + -0.90625 * var(--Q2) * sin(var(--n2) * 16.875deg + var(--ph) * -1 + var(--b2) * sin(16.875deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 16.875deg + var(--ph) * 2 + var(--b3) * sin(16.875deg + var(--o3)) + var(--P3)) + -0.90625 * var(--Q3) * sin(var(--n3) * 16.875deg + var(--ph) * 2 + var(--b3) * sin(16.875deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(16.875deg) + var(--s2) * sin(16.875deg)) / (1 + var(--W0) + var(--W1) * cos(16.875deg) + var(--W2) * sin(16.875deg))),6.25% calc((var(--y) + var(--G1) * sin(var(--ph) + 13.5deg) * 0.3875 + var(--G2) * sin(38.25deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.0625)) + var(--V) * (var(--L) * -0.875 + var(--R1) * sin(var(--n1) * 22.5deg + var(--ph) * 1 + var(--b1) * sin(22.5deg + var(--o1)) + var(--P1)) + -0.875 * var(--Q1) * sin(var(--n1) * 22.5deg + var(--ph) * 1 + var(--b1) * sin(22.5deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 22.5deg + var(--ph) * -1 + var(--b2) * sin(22.5deg + var(--o2)) + var(--P2)) + -0.875 * var(--Q2) * sin(var(--n2) * 22.5deg + var(--ph) * -1 + var(--b2) * sin(22.5deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 22.5deg + var(--ph) * 2 + var(--b3) * sin(22.5deg + var(--o3)) + var(--P3)) + -0.875 * var(--Q3) * sin(var(--n3) * 22.5deg + var(--ph) * 2 + var(--b3) * sin(22.5deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(22.5deg) + var(--s2) * sin(22.5deg)) / (1 + var(--W0) + var(--W1) * cos(22.5deg) + var(--W2) * sin(22.5deg))),7.8125% calc((var(--y) + var(--G1) * sin(var(--ph) + 16.875deg) * 0.4094 + var(--G2) * sin(47.812deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.07812)) + var(--V) * (var(--L) * -0.84375 + var(--R1) * sin(var(--n1) * 28.125deg + var(--ph) * 1 + var(--b1) * sin(28.125deg + var(--o1)) + var(--P1)) + -0.84375 * var(--Q1) * sin(var(--n1) * 28.125deg + var(--ph) * 1 + var(--b1) * sin(28.125deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 28.125deg + var(--ph) * -1 + var(--b2) * sin(28.125deg + var(--o2)) + var(--P2)) + -0.84375 * var(--Q2) * sin(var(--n2) * 28.125deg + var(--ph) * -1 + var(--b2) * sin(28.125deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 28.125deg + var(--ph) * 2 + var(--b3) * sin(28.125deg + var(--o3)) + var(--P3)) + -0.84375 * var(--Q3) * sin(var(--n3) * 28.125deg + var(--ph) * 2 + var(--b3) * sin(28.125deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(28.125deg) + var(--s2) * sin(28.125deg)) / (1 + var(--W0) + var(--W1) * cos(28.125deg) + var(--W2) * sin(28.125deg))),9.375% calc((var(--y) + var(--G1) * sin(var(--ph) + 20.25deg) * 0.4312 + var(--G2) * sin(57.375deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.09375)) + var(--V) * (var(--L) * -0.8125 + var(--R1) * sin(var(--n1) * 33.75deg + var(--ph) * 1 + var(--b1) * sin(33.75deg + var(--o1)) + var(--P1)) + -0.8125 * var(--Q1) * sin(var(--n1) * 33.75deg + var(--ph) * 1 + var(--b1) * sin(33.75deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 33.75deg + var(--ph) * -1 + var(--b2) * sin(33.75deg + var(--o2)) + var(--P2)) + -0.8125 * var(--Q2) * sin(var(--n2) * 33.75deg + var(--ph) * -1 + var(--b2) * sin(33.75deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 33.75deg + var(--ph) * 2 + var(--b3) * sin(33.75deg + var(--o3)) + var(--P3)) + -0.8125 * var(--Q3) * sin(var(--n3) * 33.75deg + var(--ph) * 2 + var(--b3) * sin(33.75deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(33.75deg) + var(--s2) * sin(33.75deg)) / (1 + var(--W0) + var(--W1) * cos(33.75deg) + var(--W2) * sin(33.75deg))),10.9375% calc((var(--y) + var(--G1) * sin(var(--ph) + 23.625deg) * 0.4531 + var(--G2) * sin(66.938deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.10938)) + var(--V) * (var(--L) * -0.78125 + var(--R1) * sin(var(--n1) * 39.375deg + var(--ph) * 1 + var(--b1) * sin(39.375deg + var(--o1)) + var(--P1)) + -0.78125 * var(--Q1) * sin(var(--n1) * 39.375deg + var(--ph) * 1 + var(--b1) * sin(39.375deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 39.375deg + var(--ph) * -1 + var(--b2) * sin(39.375deg + var(--o2)) + var(--P2)) + -0.78125 * var(--Q2) * sin(var(--n2) * 39.375deg + var(--ph) * -1 + var(--b2) * sin(39.375deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 39.375deg + var(--ph) * 2 + var(--b3) * sin(39.375deg + var(--o3)) + var(--P3)) + -0.78125 * var(--Q3) * sin(var(--n3) * 39.375deg + var(--ph) * 2 + var(--b3) * sin(39.375deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(39.375deg) + var(--s2) * sin(39.375deg)) / (1 + var(--W0) + var(--W1) * cos(39.375deg) + var(--W2) * sin(39.375deg))),12.5% calc((var(--y) + var(--G1) * sin(var(--ph) + 27.0deg) * 0.475 + var(--G2) * sin(76.5deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.125)) + var(--V) * (var(--L) * -0.75 + var(--R1) * sin(var(--n1) * 45.0deg + var(--ph) * 1 + var(--b1) * sin(45.0deg + var(--o1)) + var(--P1)) + -0.75 * var(--Q1) * sin(var(--n1) * 45.0deg + var(--ph) * 1 + var(--b1) * sin(45.0deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 45.0deg + var(--ph) * -1 + var(--b2) * sin(45.0deg + var(--o2)) + var(--P2)) + -0.75 * var(--Q2) * sin(var(--n2) * 45.0deg + var(--ph) * -1 + var(--b2) * sin(45.0deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 45.0deg + var(--ph) * 2 + var(--b3) * sin(45.0deg + var(--o3)) + var(--P3)) + -0.75 * var(--Q3) * sin(var(--n3) * 45.0deg + var(--ph) * 2 + var(--b3) * sin(45.0deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(45.0deg) + var(--s2) * sin(45.0deg)) / (1 + var(--W0) + var(--W1) * cos(45.0deg) + var(--W2) * sin(45.0deg))),14.0625% calc((var(--y) + var(--G1) * sin(var(--ph) + 30.375deg) * 0.4969 + var(--G2) * sin(86.062deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.14062)) + var(--V) * (var(--L) * -0.71875 + var(--R1) * sin(var(--n1) * 50.625deg + var(--ph) * 1 + var(--b1) * sin(50.625deg + var(--o1)) + var(--P1)) + -0.71875 * var(--Q1) * sin(var(--n1) * 50.625deg + var(--ph) * 1 + var(--b1) * sin(50.625deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 50.625deg + var(--ph) * -1 + var(--b2) * sin(50.625deg + var(--o2)) + var(--P2)) + -0.71875 * var(--Q2) * sin(var(--n2) * 50.625deg + var(--ph) * -1 + var(--b2) * sin(50.625deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 50.625deg + var(--ph) * 2 + var(--b3) * sin(50.625deg + var(--o3)) + var(--P3)) + -0.71875 * var(--Q3) * sin(var(--n3) * 50.625deg + var(--ph) * 2 + var(--b3) * sin(50.625deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(50.625deg) + var(--s2) * sin(50.625deg)) / (1 + var(--W0) + var(--W1) * cos(50.625deg) + var(--W2) * sin(50.625deg))),15.625% calc((var(--y) + var(--G1) * sin(var(--ph) + 33.75deg) * 0.5188 + var(--G2) * sin(95.625deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.15625)) + var(--V) * (var(--L) * -0.6875 + var(--R1) * sin(var(--n1) * 56.25deg + var(--ph) * 1 + var(--b1) * sin(56.25deg + var(--o1)) + var(--P1)) + -0.6875 * var(--Q1) * sin(var(--n1) * 56.25deg + var(--ph) * 1 + var(--b1) * sin(56.25deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 56.25deg + var(--ph) * -1 + var(--b2) * sin(56.25deg + var(--o2)) + var(--P2)) + -0.6875 * var(--Q2) * sin(var(--n2) * 56.25deg + var(--ph) * -1 + var(--b2) * sin(56.25deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 56.25deg + var(--ph) * 2 + var(--b3) * sin(56.25deg + var(--o3)) + var(--P3)) + -0.6875 * var(--Q3) * sin(var(--n3) * 56.25deg + var(--ph) * 2 + var(--b3) * sin(56.25deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(56.25deg) + var(--s2) * sin(56.25deg)) / (1 + var(--W0) + var(--W1) * cos(56.25deg) + var(--W2) * sin(56.25deg))),17.1875% calc((var(--y) + var(--G1) * sin(var(--ph) + 37.125deg) * 0.5406 + var(--G2) * sin(105.188deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.17188)) + var(--V) * (var(--L) * -0.65625 + var(--R1) * sin(var(--n1) * 61.875deg + var(--ph) * 1 + var(--b1) * sin(61.875deg + var(--o1)) + var(--P1)) + -0.65625 * var(--Q1) * sin(var(--n1) * 61.875deg + var(--ph) * 1 + var(--b1) * sin(61.875deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 61.875deg + var(--ph) * -1 + var(--b2) * sin(61.875deg + var(--o2)) + var(--P2)) + -0.65625 * var(--Q2) * sin(var(--n2) * 61.875deg + var(--ph) * -1 + var(--b2) * sin(61.875deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 61.875deg + var(--ph) * 2 + var(--b3) * sin(61.875deg + var(--o3)) + var(--P3)) + -0.65625 * var(--Q3) * sin(var(--n3) * 61.875deg + var(--ph) * 2 + var(--b3) * sin(61.875deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(61.875deg) + var(--s2) * sin(61.875deg)) / (1 + var(--W0) + var(--W1) * cos(61.875deg) + var(--W2) * sin(61.875deg))),18.75% calc((var(--y) + var(--G1) * sin(var(--ph) + 40.5deg) * 0.5625 + var(--G2) * sin(114.75deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.1875)) + var(--V) * (var(--L) * -0.625 + var(--R1) * sin(var(--n1) * 67.5deg + var(--ph) * 1 + var(--b1) * sin(67.5deg + var(--o1)) + var(--P1)) + -0.625 * var(--Q1) * sin(var(--n1) * 67.5deg + var(--ph) * 1 + var(--b1) * sin(67.5deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 67.5deg + var(--ph) * -1 + var(--b2) * sin(67.5deg + var(--o2)) + var(--P2)) + -0.625 * var(--Q2) * sin(var(--n2) * 67.5deg + var(--ph) * -1 + var(--b2) * sin(67.5deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 67.5deg + var(--ph) * 2 + var(--b3) * sin(67.5deg + var(--o3)) + var(--P3)) + -0.625 * var(--Q3) * sin(var(--n3) * 67.5deg + var(--ph) * 2 + var(--b3) * sin(67.5deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(67.5deg) + var(--s2) * sin(67.5deg)) / (1 + var(--W0) + var(--W1) * cos(67.5deg) + var(--W2) * sin(67.5deg))),20.3125% calc((var(--y) + var(--G1) * sin(var(--ph) + 43.875deg) * 0.5844 + var(--G2) * sin(124.312deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.20312)) + var(--V) * (var(--L) * -0.59375 + var(--R1) * sin(var(--n1) * 73.125deg + var(--ph) * 1 + var(--b1) * sin(73.125deg + var(--o1)) + var(--P1)) + -0.59375 * var(--Q1) * sin(var(--n1) * 73.125deg + var(--ph) * 1 + var(--b1) * sin(73.125deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 73.125deg + var(--ph) * -1 + var(--b2) * sin(73.125deg + var(--o2)) + var(--P2)) + -0.59375 * var(--Q2) * sin(var(--n2) * 73.125deg + var(--ph) * -1 + var(--b2) * sin(73.125deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 73.125deg + var(--ph) * 2 + var(--b3) * sin(73.125deg + var(--o3)) + var(--P3)) + -0.59375 * var(--Q3) * sin(var(--n3) * 73.125deg + var(--ph) * 2 + var(--b3) * sin(73.125deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(73.125deg) + var(--s2) * sin(73.125deg)) / (1 + var(--W0) + var(--W1) * cos(73.125deg) + var(--W2) * sin(73.125deg))),21.875% calc((var(--y) + var(--G1) * sin(var(--ph) + 47.25deg) * 0.6062 + var(--G2) * sin(133.875deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.21875)) + var(--V) * (var(--L) * -0.5625 + var(--R1) * sin(var(--n1) * 78.75deg + var(--ph) * 1 + var(--b1) * sin(78.75deg + var(--o1)) + var(--P1)) + -0.5625 * var(--Q1) * sin(var(--n1) * 78.75deg + var(--ph) * 1 + var(--b1) * sin(78.75deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 78.75deg + var(--ph) * -1 + var(--b2) * sin(78.75deg + var(--o2)) + var(--P2)) + -0.5625 * var(--Q2) * sin(var(--n2) * 78.75deg + var(--ph) * -1 + var(--b2) * sin(78.75deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 78.75deg + var(--ph) * 2 + var(--b3) * sin(78.75deg + var(--o3)) + var(--P3)) + -0.5625 * var(--Q3) * sin(var(--n3) * 78.75deg + var(--ph) * 2 + var(--b3) * sin(78.75deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(78.75deg) + var(--s2) * sin(78.75deg)) / (1 + var(--W0) + var(--W1) * cos(78.75deg) + var(--W2) * sin(78.75deg))),23.4375% calc((var(--y) + var(--G1) * sin(var(--ph) + 50.625deg) * 0.6281 + var(--G2) * sin(143.438deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.23438)) + var(--V) * (var(--L) * -0.53125 + var(--R1) * sin(var(--n1) * 84.375deg + var(--ph) * 1 + var(--b1) * sin(84.375deg + var(--o1)) + var(--P1)) + -0.53125 * var(--Q1) * sin(var(--n1) * 84.375deg + var(--ph) * 1 + var(--b1) * sin(84.375deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 84.375deg + var(--ph) * -1 + var(--b2) * sin(84.375deg + var(--o2)) + var(--P2)) + -0.53125 * var(--Q2) * sin(var(--n2) * 84.375deg + var(--ph) * -1 + var(--b2) * sin(84.375deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 84.375deg + var(--ph) * 2 + var(--b3) * sin(84.375deg + var(--o3)) + var(--P3)) + -0.53125 * var(--Q3) * sin(var(--n3) * 84.375deg + var(--ph) * 2 + var(--b3) * sin(84.375deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(84.375deg) + var(--s2) * sin(84.375deg)) / (1 + var(--W0) + var(--W1) * cos(84.375deg) + var(--W2) * sin(84.375deg))),25.0% calc((var(--y) + var(--G1) * sin(var(--ph) + 54.0deg) * 0.65 + var(--G2) * sin(153.0deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.25)) + var(--V) * (var(--L) * -0.5 + var(--R1) * sin(var(--n1) * 90.0deg + var(--ph) * 1 + var(--b1) * sin(90.0deg + var(--o1)) + var(--P1)) + -0.5 * var(--Q1) * sin(var(--n1) * 90.0deg + var(--ph) * 1 + var(--b1) * sin(90.0deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 90.0deg + var(--ph) * -1 + var(--b2) * sin(90.0deg + var(--o2)) + var(--P2)) + -0.5 * var(--Q2) * sin(var(--n2) * 90.0deg + var(--ph) * -1 + var(--b2) * sin(90.0deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 90.0deg + var(--ph) * 2 + var(--b3) * sin(90.0deg + var(--o3)) + var(--P3)) + -0.5 * var(--Q3) * sin(var(--n3) * 90.0deg + var(--ph) * 2 + var(--b3) * sin(90.0deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(90.0deg) + var(--s2) * sin(90.0deg)) / (1 + var(--W0) + var(--W1) * cos(90.0deg) + var(--W2) * sin(90.0deg))),26.5625% calc((var(--y) + var(--G1) * sin(var(--ph) + 57.375deg) * 0.6719 + var(--G2) * sin(162.562deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.26562)) + var(--V) * (var(--L) * -0.46875 + var(--R1) * sin(var(--n1) * 95.625deg + var(--ph) * 1 + var(--b1) * sin(95.625deg + var(--o1)) + var(--P1)) + -0.46875 * var(--Q1) * sin(var(--n1) * 95.625deg + var(--ph) * 1 + var(--b1) * sin(95.625deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 95.625deg + var(--ph) * -1 + var(--b2) * sin(95.625deg + var(--o2)) + var(--P2)) + -0.46875 * var(--Q2) * sin(var(--n2) * 95.625deg + var(--ph) * -1 + var(--b2) * sin(95.625deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 95.625deg + var(--ph) * 2 + var(--b3) * sin(95.625deg + var(--o3)) + var(--P3)) + -0.46875 * var(--Q3) * sin(var(--n3) * 95.625deg + var(--ph) * 2 + var(--b3) * sin(95.625deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(95.625deg) + var(--s2) * sin(95.625deg)) / (1 + var(--W0) + var(--W1) * cos(95.625deg) + var(--W2) * sin(95.625deg))),28.125% calc((var(--y) + var(--G1) * sin(var(--ph) + 60.75deg) * 0.6937 + var(--G2) * sin(172.125deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.28125)) + var(--V) * (var(--L) * -0.4375 + var(--R1) * sin(var(--n1) * 101.25deg + var(--ph) * 1 + var(--b1) * sin(101.25deg + var(--o1)) + var(--P1)) + -0.4375 * var(--Q1) * sin(var(--n1) * 101.25deg + var(--ph) * 1 + var(--b1) * sin(101.25deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 101.25deg + var(--ph) * -1 + var(--b2) * sin(101.25deg + var(--o2)) + var(--P2)) + -0.4375 * var(--Q2) * sin(var(--n2) * 101.25deg + var(--ph) * -1 + var(--b2) * sin(101.25deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 101.25deg + var(--ph) * 2 + var(--b3) * sin(101.25deg + var(--o3)) + var(--P3)) + -0.4375 * var(--Q3) * sin(var(--n3) * 101.25deg + var(--ph) * 2 + var(--b3) * sin(101.25deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(101.25deg) + var(--s2) * sin(101.25deg)) / (1 + var(--W0) + var(--W1) * cos(101.25deg) + var(--W2) * sin(101.25deg))),29.6875% calc((var(--y) + var(--G1) * sin(var(--ph) + 64.125deg) * 0.7156 + var(--G2) * sin(181.687deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.29688)) + var(--V) * (var(--L) * -0.40625 + var(--R1) * sin(var(--n1) * 106.875deg + var(--ph) * 1 + var(--b1) * sin(106.875deg + var(--o1)) + var(--P1)) + -0.40625 * var(--Q1) * sin(var(--n1) * 106.875deg + var(--ph) * 1 + var(--b1) * sin(106.875deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 106.875deg + var(--ph) * -1 + var(--b2) * sin(106.875deg + var(--o2)) + var(--P2)) + -0.40625 * var(--Q2) * sin(var(--n2) * 106.875deg + var(--ph) * -1 + var(--b2) * sin(106.875deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 106.875deg + var(--ph) * 2 + var(--b3) * sin(106.875deg + var(--o3)) + var(--P3)) + -0.40625 * var(--Q3) * sin(var(--n3) * 106.875deg + var(--ph) * 2 + var(--b3) * sin(106.875deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(106.875deg) + var(--s2) * sin(106.875deg)) / (1 + var(--W0) + var(--W1) * cos(106.875deg) + var(--W2) * sin(106.875deg))),31.25% calc((var(--y) + var(--G1) * sin(var(--ph) + 67.5deg) * 0.7375 + var(--G2) * sin(191.25deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.3125)) + var(--V) * (var(--L) * -0.375 + var(--R1) * sin(var(--n1) * 112.5deg + var(--ph) * 1 + var(--b1) * sin(112.5deg + var(--o1)) + var(--P1)) + -0.375 * var(--Q1) * sin(var(--n1) * 112.5deg + var(--ph) * 1 + var(--b1) * sin(112.5deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 112.5deg + var(--ph) * -1 + var(--b2) * sin(112.5deg + var(--o2)) + var(--P2)) + -0.375 * var(--Q2) * sin(var(--n2) * 112.5deg + var(--ph) * -1 + var(--b2) * sin(112.5deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 112.5deg + var(--ph) * 2 + var(--b3) * sin(112.5deg + var(--o3)) + var(--P3)) + -0.375 * var(--Q3) * sin(var(--n3) * 112.5deg + var(--ph) * 2 + var(--b3) * sin(112.5deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(112.5deg) + var(--s2) * sin(112.5deg)) / (1 + var(--W0) + var(--W1) * cos(112.5deg) + var(--W2) * sin(112.5deg))),32.8125% calc((var(--y) + var(--G1) * sin(var(--ph) + 70.875deg) * 0.7594 + var(--G2) * sin(200.812deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.32812)) + var(--V) * (var(--L) * -0.34375 + var(--R1) * sin(var(--n1) * 118.125deg + var(--ph) * 1 + var(--b1) * sin(118.125deg + var(--o1)) + var(--P1)) + -0.34375 * var(--Q1) * sin(var(--n1) * 118.125deg + var(--ph) * 1 + var(--b1) * sin(118.125deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 118.125deg + var(--ph) * -1 + var(--b2) * sin(118.125deg + var(--o2)) + var(--P2)) + -0.34375 * var(--Q2) * sin(var(--n2) * 118.125deg + var(--ph) * -1 + var(--b2) * sin(118.125deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 118.125deg + var(--ph) * 2 + var(--b3) * sin(118.125deg + var(--o3)) + var(--P3)) + -0.34375 * var(--Q3) * sin(var(--n3) * 118.125deg + var(--ph) * 2 + var(--b3) * sin(118.125deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(118.125deg) + var(--s2) * sin(118.125deg)) / (1 + var(--W0) + var(--W1) * cos(118.125deg) + var(--W2) * sin(118.125deg))),34.375% calc((var(--y) + var(--G1) * sin(var(--ph) + 74.25deg) * 0.7812 + var(--G2) * sin(210.375deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.34375)) + var(--V) * (var(--L) * -0.3125 + var(--R1) * sin(var(--n1) * 123.75deg + var(--ph) * 1 + var(--b1) * sin(123.75deg + var(--o1)) + var(--P1)) + -0.3125 * var(--Q1) * sin(var(--n1) * 123.75deg + var(--ph) * 1 + var(--b1) * sin(123.75deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 123.75deg + var(--ph) * -1 + var(--b2) * sin(123.75deg + var(--o2)) + var(--P2)) + -0.3125 * var(--Q2) * sin(var(--n2) * 123.75deg + var(--ph) * -1 + var(--b2) * sin(123.75deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 123.75deg + var(--ph) * 2 + var(--b3) * sin(123.75deg + var(--o3)) + var(--P3)) + -0.3125 * var(--Q3) * sin(var(--n3) * 123.75deg + var(--ph) * 2 + var(--b3) * sin(123.75deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(123.75deg) + var(--s2) * sin(123.75deg)) / (1 + var(--W0) + var(--W1) * cos(123.75deg) + var(--W2) * sin(123.75deg))),35.9375% calc((var(--y) + var(--G1) * sin(var(--ph) + 77.625deg) * 0.8031 + var(--G2) * sin(219.938deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.35938)) + var(--V) * (var(--L) * -0.28125 + var(--R1) * sin(var(--n1) * 129.375deg + var(--ph) * 1 + var(--b1) * sin(129.375deg + var(--o1)) + var(--P1)) + -0.28125 * var(--Q1) * sin(var(--n1) * 129.375deg + var(--ph) * 1 + var(--b1) * sin(129.375deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 129.375deg + var(--ph) * -1 + var(--b2) * sin(129.375deg + var(--o2)) + var(--P2)) + -0.28125 * var(--Q2) * sin(var(--n2) * 129.375deg + var(--ph) * -1 + var(--b2) * sin(129.375deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 129.375deg + var(--ph) * 2 + var(--b3) * sin(129.375deg + var(--o3)) + var(--P3)) + -0.28125 * var(--Q3) * sin(var(--n3) * 129.375deg + var(--ph) * 2 + var(--b3) * sin(129.375deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(129.375deg) + var(--s2) * sin(129.375deg)) / (1 + var(--W0) + var(--W1) * cos(129.375deg) + var(--W2) * sin(129.375deg))),37.5% calc((var(--y) + var(--G1) * sin(var(--ph) + 81.0deg) * 0.825 + var(--G2) * sin(229.5deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.375)) + var(--V) * (var(--L) * -0.25 + var(--R1) * sin(var(--n1) * 135.0deg + var(--ph) * 1 + var(--b1) * sin(135.0deg + var(--o1)) + var(--P1)) + -0.25 * var(--Q1) * sin(var(--n1) * 135.0deg + var(--ph) * 1 + var(--b1) * sin(135.0deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 135.0deg + var(--ph) * -1 + var(--b2) * sin(135.0deg + var(--o2)) + var(--P2)) + -0.25 * var(--Q2) * sin(var(--n2) * 135.0deg + var(--ph) * -1 + var(--b2) * sin(135.0deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 135.0deg + var(--ph) * 2 + var(--b3) * sin(135.0deg + var(--o3)) + var(--P3)) + -0.25 * var(--Q3) * sin(var(--n3) * 135.0deg + var(--ph) * 2 + var(--b3) * sin(135.0deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(135.0deg) + var(--s2) * sin(135.0deg)) / (1 + var(--W0) + var(--W1) * cos(135.0deg) + var(--W2) * sin(135.0deg))),39.0625% calc((var(--y) + var(--G1) * sin(var(--ph) + 84.375deg) * 0.8469 + var(--G2) * sin(239.062deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.39062)) + var(--V) * (var(--L) * -0.21875 + var(--R1) * sin(var(--n1) * 140.625deg + var(--ph) * 1 + var(--b1) * sin(140.625deg + var(--o1)) + var(--P1)) + -0.21875 * var(--Q1) * sin(var(--n1) * 140.625deg + var(--ph) * 1 + var(--b1) * sin(140.625deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 140.625deg + var(--ph) * -1 + var(--b2) * sin(140.625deg + var(--o2)) + var(--P2)) + -0.21875 * var(--Q2) * sin(var(--n2) * 140.625deg + var(--ph) * -1 + var(--b2) * sin(140.625deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 140.625deg + var(--ph) * 2 + var(--b3) * sin(140.625deg + var(--o3)) + var(--P3)) + -0.21875 * var(--Q3) * sin(var(--n3) * 140.625deg + var(--ph) * 2 + var(--b3) * sin(140.625deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(140.625deg) + var(--s2) * sin(140.625deg)) / (1 + var(--W0) + var(--W1) * cos(140.625deg) + var(--W2) * sin(140.625deg))),40.625% calc((var(--y) + var(--G1) * sin(var(--ph) + 87.75deg) * 0.8687 + var(--G2) * sin(248.625deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.40625)) + var(--V) * (var(--L) * -0.1875 + var(--R1) * sin(var(--n1) * 146.25deg + var(--ph) * 1 + var(--b1) * sin(146.25deg + var(--o1)) + var(--P1)) + -0.1875 * var(--Q1) * sin(var(--n1) * 146.25deg + var(--ph) * 1 + var(--b1) * sin(146.25deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 146.25deg + var(--ph) * -1 + var(--b2) * sin(146.25deg + var(--o2)) + var(--P2)) + -0.1875 * var(--Q2) * sin(var(--n2) * 146.25deg + var(--ph) * -1 + var(--b2) * sin(146.25deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 146.25deg + var(--ph) * 2 + var(--b3) * sin(146.25deg + var(--o3)) + var(--P3)) + -0.1875 * var(--Q3) * sin(var(--n3) * 146.25deg + var(--ph) * 2 + var(--b3) * sin(146.25deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(146.25deg) + var(--s2) * sin(146.25deg)) / (1 + var(--W0) + var(--W1) * cos(146.25deg) + var(--W2) * sin(146.25deg))),42.1875% calc((var(--y) + var(--G1) * sin(var(--ph) + 91.125deg) * 0.8906 + var(--G2) * sin(258.188deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.42188)) + var(--V) * (var(--L) * -0.15625 + var(--R1) * sin(var(--n1) * 151.875deg + var(--ph) * 1 + var(--b1) * sin(151.875deg + var(--o1)) + var(--P1)) + -0.15625 * var(--Q1) * sin(var(--n1) * 151.875deg + var(--ph) * 1 + var(--b1) * sin(151.875deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 151.875deg + var(--ph) * -1 + var(--b2) * sin(151.875deg + var(--o2)) + var(--P2)) + -0.15625 * var(--Q2) * sin(var(--n2) * 151.875deg + var(--ph) * -1 + var(--b2) * sin(151.875deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 151.875deg + var(--ph) * 2 + var(--b3) * sin(151.875deg + var(--o3)) + var(--P3)) + -0.15625 * var(--Q3) * sin(var(--n3) * 151.875deg + var(--ph) * 2 + var(--b3) * sin(151.875deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(151.875deg) + var(--s2) * sin(151.875deg)) / (1 + var(--W0) + var(--W1) * cos(151.875deg) + var(--W2) * sin(151.875deg))),43.75% calc((var(--y) + var(--G1) * sin(var(--ph) + 94.5deg) * 0.9125 + var(--G2) * sin(267.75deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.4375)) + var(--V) * (var(--L) * -0.125 + var(--R1) * sin(var(--n1) * 157.5deg + var(--ph) * 1 + var(--b1) * sin(157.5deg + var(--o1)) + var(--P1)) + -0.125 * var(--Q1) * sin(var(--n1) * 157.5deg + var(--ph) * 1 + var(--b1) * sin(157.5deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 157.5deg + var(--ph) * -1 + var(--b2) * sin(157.5deg + var(--o2)) + var(--P2)) + -0.125 * var(--Q2) * sin(var(--n2) * 157.5deg + var(--ph) * -1 + var(--b2) * sin(157.5deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 157.5deg + var(--ph) * 2 + var(--b3) * sin(157.5deg + var(--o3)) + var(--P3)) + -0.125 * var(--Q3) * sin(var(--n3) * 157.5deg + var(--ph) * 2 + var(--b3) * sin(157.5deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(157.5deg) + var(--s2) * sin(157.5deg)) / (1 + var(--W0) + var(--W1) * cos(157.5deg) + var(--W2) * sin(157.5deg))),45.3125% calc((var(--y) + var(--G1) * sin(var(--ph) + 97.875deg) * 0.9344 + var(--G2) * sin(277.312deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.45312)) + var(--V) * (var(--L) * -0.09375 + var(--R1) * sin(var(--n1) * 163.125deg + var(--ph) * 1 + var(--b1) * sin(163.125deg + var(--o1)) + var(--P1)) + -0.09375 * var(--Q1) * sin(var(--n1) * 163.125deg + var(--ph) * 1 + var(--b1) * sin(163.125deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 163.125deg + var(--ph) * -1 + var(--b2) * sin(163.125deg + var(--o2)) + var(--P2)) + -0.09375 * var(--Q2) * sin(var(--n2) * 163.125deg + var(--ph) * -1 + var(--b2) * sin(163.125deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 163.125deg + var(--ph) * 2 + var(--b3) * sin(163.125deg + var(--o3)) + var(--P3)) + -0.09375 * var(--Q3) * sin(var(--n3) * 163.125deg + var(--ph) * 2 + var(--b3) * sin(163.125deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(163.125deg) + var(--s2) * sin(163.125deg)) / (1 + var(--W0) + var(--W1) * cos(163.125deg) + var(--W2) * sin(163.125deg))),46.875% calc((var(--y) + var(--G1) * sin(var(--ph) + 101.25deg) * 0.9563 + var(--G2) * sin(286.875deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.46875)) + var(--V) * (var(--L) * -0.0625 + var(--R1) * sin(var(--n1) * 168.75deg + var(--ph) * 1 + var(--b1) * sin(168.75deg + var(--o1)) + var(--P1)) + -0.0625 * var(--Q1) * sin(var(--n1) * 168.75deg + var(--ph) * 1 + var(--b1) * sin(168.75deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 168.75deg + var(--ph) * -1 + var(--b2) * sin(168.75deg + var(--o2)) + var(--P2)) + -0.0625 * var(--Q2) * sin(var(--n2) * 168.75deg + var(--ph) * -1 + var(--b2) * sin(168.75deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 168.75deg + var(--ph) * 2 + var(--b3) * sin(168.75deg + var(--o3)) + var(--P3)) + -0.0625 * var(--Q3) * sin(var(--n3) * 168.75deg + var(--ph) * 2 + var(--b3) * sin(168.75deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(168.75deg) + var(--s2) * sin(168.75deg)) / (1 + var(--W0) + var(--W1) * cos(168.75deg) + var(--W2) * sin(168.75deg))),48.4375% calc((var(--y) + var(--G1) * sin(var(--ph) + 104.625deg) * 0.9781 + var(--G2) * sin(296.438deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.48438)) + var(--V) * (var(--L) * -0.03125 + var(--R1) * sin(var(--n1) * 174.375deg + var(--ph) * 1 + var(--b1) * sin(174.375deg + var(--o1)) + var(--P1)) + -0.03125 * var(--Q1) * sin(var(--n1) * 174.375deg + var(--ph) * 1 + var(--b1) * sin(174.375deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 174.375deg + var(--ph) * -1 + var(--b2) * sin(174.375deg + var(--o2)) + var(--P2)) + -0.03125 * var(--Q2) * sin(var(--n2) * 174.375deg + var(--ph) * -1 + var(--b2) * sin(174.375deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 174.375deg + var(--ph) * 2 + var(--b3) * sin(174.375deg + var(--o3)) + var(--P3)) + -0.03125 * var(--Q3) * sin(var(--n3) * 174.375deg + var(--ph) * 2 + var(--b3) * sin(174.375deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(174.375deg) + var(--s2) * sin(174.375deg)) / (1 + var(--W0) + var(--W1) * cos(174.375deg) + var(--W2) * sin(174.375deg))),50.0% calc((var(--y) + var(--G1) * sin(var(--ph) + 108.0deg) * 1.0 + var(--G2) * sin(306.0deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.5)) + var(--V) * (var(--L) * 0.0 + var(--R1) * sin(var(--n1) * 180.0deg + var(--ph) * 1 + var(--b1) * sin(180.0deg + var(--o1)) + var(--P1)) + 0.0 * var(--Q1) * sin(var(--n1) * 180.0deg + var(--ph) * 1 + var(--b1) * sin(180.0deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 180.0deg + var(--ph) * -1 + var(--b2) * sin(180.0deg + var(--o2)) + var(--P2)) + 0.0 * var(--Q2) * sin(var(--n2) * 180.0deg + var(--ph) * -1 + var(--b2) * sin(180.0deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 180.0deg + var(--ph) * 2 + var(--b3) * sin(180.0deg + var(--o3)) + var(--P3)) + 0.0 * var(--Q3) * sin(var(--n3) * 180.0deg + var(--ph) * 2 + var(--b3) * sin(180.0deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(180.0deg) + var(--s2) * sin(180.0deg)) / (1 + var(--W0) + var(--W1) * cos(180.0deg) + var(--W2) * sin(180.0deg))),51.5625% calc((var(--y) + var(--G1) * sin(var(--ph) + 111.375deg) * 1.0219 + var(--G2) * sin(315.562deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.51562)) + var(--V) * (var(--L) * 0.03125 + var(--R1) * sin(var(--n1) * 185.625deg + var(--ph) * 1 + var(--b1) * sin(185.625deg + var(--o1)) + var(--P1)) + 0.03125 * var(--Q1) * sin(var(--n1) * 185.625deg + var(--ph) * 1 + var(--b1) * sin(185.625deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 185.625deg + var(--ph) * -1 + var(--b2) * sin(185.625deg + var(--o2)) + var(--P2)) + 0.03125 * var(--Q2) * sin(var(--n2) * 185.625deg + var(--ph) * -1 + var(--b2) * sin(185.625deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 185.625deg + var(--ph) * 2 + var(--b3) * sin(185.625deg + var(--o3)) + var(--P3)) + 0.03125 * var(--Q3) * sin(var(--n3) * 185.625deg + var(--ph) * 2 + var(--b3) * sin(185.625deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(185.625deg) + var(--s2) * sin(185.625deg)) / (1 + var(--W0) + var(--W1) * cos(185.625deg) + var(--W2) * sin(185.625deg))),53.125% calc((var(--y) + var(--G1) * sin(var(--ph) + 114.75deg) * 1.0437 + var(--G2) * sin(325.125deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.53125)) + var(--V) * (var(--L) * 0.0625 + var(--R1) * sin(var(--n1) * 191.25deg + var(--ph) * 1 + var(--b1) * sin(191.25deg + var(--o1)) + var(--P1)) + 0.0625 * var(--Q1) * sin(var(--n1) * 191.25deg + var(--ph) * 1 + var(--b1) * sin(191.25deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 191.25deg + var(--ph) * -1 + var(--b2) * sin(191.25deg + var(--o2)) + var(--P2)) + 0.0625 * var(--Q2) * sin(var(--n2) * 191.25deg + var(--ph) * -1 + var(--b2) * sin(191.25deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 191.25deg + var(--ph) * 2 + var(--b3) * sin(191.25deg + var(--o3)) + var(--P3)) + 0.0625 * var(--Q3) * sin(var(--n3) * 191.25deg + var(--ph) * 2 + var(--b3) * sin(191.25deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(191.25deg) + var(--s2) * sin(191.25deg)) / (1 + var(--W0) + var(--W1) * cos(191.25deg) + var(--W2) * sin(191.25deg))),54.6875% calc((var(--y) + var(--G1) * sin(var(--ph) + 118.125deg) * 1.0656 + var(--G2) * sin(334.688deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.54688)) + var(--V) * (var(--L) * 0.09375 + var(--R1) * sin(var(--n1) * 196.875deg + var(--ph) * 1 + var(--b1) * sin(196.875deg + var(--o1)) + var(--P1)) + 0.09375 * var(--Q1) * sin(var(--n1) * 196.875deg + var(--ph) * 1 + var(--b1) * sin(196.875deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 196.875deg + var(--ph) * -1 + var(--b2) * sin(196.875deg + var(--o2)) + var(--P2)) + 0.09375 * var(--Q2) * sin(var(--n2) * 196.875deg + var(--ph) * -1 + var(--b2) * sin(196.875deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 196.875deg + var(--ph) * 2 + var(--b3) * sin(196.875deg + var(--o3)) + var(--P3)) + 0.09375 * var(--Q3) * sin(var(--n3) * 196.875deg + var(--ph) * 2 + var(--b3) * sin(196.875deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(196.875deg) + var(--s2) * sin(196.875deg)) / (1 + var(--W0) + var(--W1) * cos(196.875deg) + var(--W2) * sin(196.875deg))),56.25% calc((var(--y) + var(--G1) * sin(var(--ph) + 121.5deg) * 1.0875 + var(--G2) * sin(344.25deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.5625)) + var(--V) * (var(--L) * 0.125 + var(--R1) * sin(var(--n1) * 202.5deg + var(--ph) * 1 + var(--b1) * sin(202.5deg + var(--o1)) + var(--P1)) + 0.125 * var(--Q1) * sin(var(--n1) * 202.5deg + var(--ph) * 1 + var(--b1) * sin(202.5deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 202.5deg + var(--ph) * -1 + var(--b2) * sin(202.5deg + var(--o2)) + var(--P2)) + 0.125 * var(--Q2) * sin(var(--n2) * 202.5deg + var(--ph) * -1 + var(--b2) * sin(202.5deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 202.5deg + var(--ph) * 2 + var(--b3) * sin(202.5deg + var(--o3)) + var(--P3)) + 0.125 * var(--Q3) * sin(var(--n3) * 202.5deg + var(--ph) * 2 + var(--b3) * sin(202.5deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(202.5deg) + var(--s2) * sin(202.5deg)) / (1 + var(--W0) + var(--W1) * cos(202.5deg) + var(--W2) * sin(202.5deg))),57.8125% calc((var(--y) + var(--G1) * sin(var(--ph) + 124.875deg) * 1.1094 + var(--G2) * sin(353.812deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.57812)) + var(--V) * (var(--L) * 0.15625 + var(--R1) * sin(var(--n1) * 208.125deg + var(--ph) * 1 + var(--b1) * sin(208.125deg + var(--o1)) + var(--P1)) + 0.15625 * var(--Q1) * sin(var(--n1) * 208.125deg + var(--ph) * 1 + var(--b1) * sin(208.125deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 208.125deg + var(--ph) * -1 + var(--b2) * sin(208.125deg + var(--o2)) + var(--P2)) + 0.15625 * var(--Q2) * sin(var(--n2) * 208.125deg + var(--ph) * -1 + var(--b2) * sin(208.125deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 208.125deg + var(--ph) * 2 + var(--b3) * sin(208.125deg + var(--o3)) + var(--P3)) + 0.15625 * var(--Q3) * sin(var(--n3) * 208.125deg + var(--ph) * 2 + var(--b3) * sin(208.125deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(208.125deg) + var(--s2) * sin(208.125deg)) / (1 + var(--W0) + var(--W1) * cos(208.125deg) + var(--W2) * sin(208.125deg))),59.375% calc((var(--y) + var(--G1) * sin(var(--ph) + 128.25deg) * 1.1312 + var(--G2) * sin(363.375deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.59375)) + var(--V) * (var(--L) * 0.1875 + var(--R1) * sin(var(--n1) * 213.75deg + var(--ph) * 1 + var(--b1) * sin(213.75deg + var(--o1)) + var(--P1)) + 0.1875 * var(--Q1) * sin(var(--n1) * 213.75deg + var(--ph) * 1 + var(--b1) * sin(213.75deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 213.75deg + var(--ph) * -1 + var(--b2) * sin(213.75deg + var(--o2)) + var(--P2)) + 0.1875 * var(--Q2) * sin(var(--n2) * 213.75deg + var(--ph) * -1 + var(--b2) * sin(213.75deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 213.75deg + var(--ph) * 2 + var(--b3) * sin(213.75deg + var(--o3)) + var(--P3)) + 0.1875 * var(--Q3) * sin(var(--n3) * 213.75deg + var(--ph) * 2 + var(--b3) * sin(213.75deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(213.75deg) + var(--s2) * sin(213.75deg)) / (1 + var(--W0) + var(--W1) * cos(213.75deg) + var(--W2) * sin(213.75deg))),60.9375% calc((var(--y) + var(--G1) * sin(var(--ph) + 131.625deg) * 1.1531 + var(--G2) * sin(372.938deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.60938)) + var(--V) * (var(--L) * 0.21875 + var(--R1) * sin(var(--n1) * 219.375deg + var(--ph) * 1 + var(--b1) * sin(219.375deg + var(--o1)) + var(--P1)) + 0.21875 * var(--Q1) * sin(var(--n1) * 219.375deg + var(--ph) * 1 + var(--b1) * sin(219.375deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 219.375deg + var(--ph) * -1 + var(--b2) * sin(219.375deg + var(--o2)) + var(--P2)) + 0.21875 * var(--Q2) * sin(var(--n2) * 219.375deg + var(--ph) * -1 + var(--b2) * sin(219.375deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 219.375deg + var(--ph) * 2 + var(--b3) * sin(219.375deg + var(--o3)) + var(--P3)) + 0.21875 * var(--Q3) * sin(var(--n3) * 219.375deg + var(--ph) * 2 + var(--b3) * sin(219.375deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(219.375deg) + var(--s2) * sin(219.375deg)) / (1 + var(--W0) + var(--W1) * cos(219.375deg) + var(--W2) * sin(219.375deg))),62.5% calc((var(--y) + var(--G1) * sin(var(--ph) + 135.0deg) * 1.175 + var(--G2) * sin(382.5deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.625)) + var(--V) * (var(--L) * 0.25 + var(--R1) * sin(var(--n1) * 225.0deg + var(--ph) * 1 + var(--b1) * sin(225.0deg + var(--o1)) + var(--P1)) + 0.25 * var(--Q1) * sin(var(--n1) * 225.0deg + var(--ph) * 1 + var(--b1) * sin(225.0deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 225.0deg + var(--ph) * -1 + var(--b2) * sin(225.0deg + var(--o2)) + var(--P2)) + 0.25 * var(--Q2) * sin(var(--n2) * 225.0deg + var(--ph) * -1 + var(--b2) * sin(225.0deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 225.0deg + var(--ph) * 2 + var(--b3) * sin(225.0deg + var(--o3)) + var(--P3)) + 0.25 * var(--Q3) * sin(var(--n3) * 225.0deg + var(--ph) * 2 + var(--b3) * sin(225.0deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(225.0deg) + var(--s2) * sin(225.0deg)) / (1 + var(--W0) + var(--W1) * cos(225.0deg) + var(--W2) * sin(225.0deg))),64.0625% calc((var(--y) + var(--G1) * sin(var(--ph) + 138.375deg) * 1.1969 + var(--G2) * sin(392.062deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.64062)) + var(--V) * (var(--L) * 0.28125 + var(--R1) * sin(var(--n1) * 230.625deg + var(--ph) * 1 + var(--b1) * sin(230.625deg + var(--o1)) + var(--P1)) + 0.28125 * var(--Q1) * sin(var(--n1) * 230.625deg + var(--ph) * 1 + var(--b1) * sin(230.625deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 230.625deg + var(--ph) * -1 + var(--b2) * sin(230.625deg + var(--o2)) + var(--P2)) + 0.28125 * var(--Q2) * sin(var(--n2) * 230.625deg + var(--ph) * -1 + var(--b2) * sin(230.625deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 230.625deg + var(--ph) * 2 + var(--b3) * sin(230.625deg + var(--o3)) + var(--P3)) + 0.28125 * var(--Q3) * sin(var(--n3) * 230.625deg + var(--ph) * 2 + var(--b3) * sin(230.625deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(230.625deg) + var(--s2) * sin(230.625deg)) / (1 + var(--W0) + var(--W1) * cos(230.625deg) + var(--W2) * sin(230.625deg))),65.625% calc((var(--y) + var(--G1) * sin(var(--ph) + 141.75deg) * 1.2188 + var(--G2) * sin(401.625deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.65625)) + var(--V) * (var(--L) * 0.3125 + var(--R1) * sin(var(--n1) * 236.25deg + var(--ph) * 1 + var(--b1) * sin(236.25deg + var(--o1)) + var(--P1)) + 0.3125 * var(--Q1) * sin(var(--n1) * 236.25deg + var(--ph) * 1 + var(--b1) * sin(236.25deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 236.25deg + var(--ph) * -1 + var(--b2) * sin(236.25deg + var(--o2)) + var(--P2)) + 0.3125 * var(--Q2) * sin(var(--n2) * 236.25deg + var(--ph) * -1 + var(--b2) * sin(236.25deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 236.25deg + var(--ph) * 2 + var(--b3) * sin(236.25deg + var(--o3)) + var(--P3)) + 0.3125 * var(--Q3) * sin(var(--n3) * 236.25deg + var(--ph) * 2 + var(--b3) * sin(236.25deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(236.25deg) + var(--s2) * sin(236.25deg)) / (1 + var(--W0) + var(--W1) * cos(236.25deg) + var(--W2) * sin(236.25deg))),67.1875% calc((var(--y) + var(--G1) * sin(var(--ph) + 145.125deg) * 1.2406 + var(--G2) * sin(411.187deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.67188)) + var(--V) * (var(--L) * 0.34375 + var(--R1) * sin(var(--n1) * 241.875deg + var(--ph) * 1 + var(--b1) * sin(241.875deg + var(--o1)) + var(--P1)) + 0.34375 * var(--Q1) * sin(var(--n1) * 241.875deg + var(--ph) * 1 + var(--b1) * sin(241.875deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 241.875deg + var(--ph) * -1 + var(--b2) * sin(241.875deg + var(--o2)) + var(--P2)) + 0.34375 * var(--Q2) * sin(var(--n2) * 241.875deg + var(--ph) * -1 + var(--b2) * sin(241.875deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 241.875deg + var(--ph) * 2 + var(--b3) * sin(241.875deg + var(--o3)) + var(--P3)) + 0.34375 * var(--Q3) * sin(var(--n3) * 241.875deg + var(--ph) * 2 + var(--b3) * sin(241.875deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(241.875deg) + var(--s2) * sin(241.875deg)) / (1 + var(--W0) + var(--W1) * cos(241.875deg) + var(--W2) * sin(241.875deg))),68.75% calc((var(--y) + var(--G1) * sin(var(--ph) + 148.5deg) * 1.2625 + var(--G2) * sin(420.75deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.6875)) + var(--V) * (var(--L) * 0.375 + var(--R1) * sin(var(--n1) * 247.5deg + var(--ph) * 1 + var(--b1) * sin(247.5deg + var(--o1)) + var(--P1)) + 0.375 * var(--Q1) * sin(var(--n1) * 247.5deg + var(--ph) * 1 + var(--b1) * sin(247.5deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 247.5deg + var(--ph) * -1 + var(--b2) * sin(247.5deg + var(--o2)) + var(--P2)) + 0.375 * var(--Q2) * sin(var(--n2) * 247.5deg + var(--ph) * -1 + var(--b2) * sin(247.5deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 247.5deg + var(--ph) * 2 + var(--b3) * sin(247.5deg + var(--o3)) + var(--P3)) + 0.375 * var(--Q3) * sin(var(--n3) * 247.5deg + var(--ph) * 2 + var(--b3) * sin(247.5deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(247.5deg) + var(--s2) * sin(247.5deg)) / (1 + var(--W0) + var(--W1) * cos(247.5deg) + var(--W2) * sin(247.5deg))),70.3125% calc((var(--y) + var(--G1) * sin(var(--ph) + 151.875deg) * 1.2844 + var(--G2) * sin(430.312deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.70312)) + var(--V) * (var(--L) * 0.40625 + var(--R1) * sin(var(--n1) * 253.125deg + var(--ph) * 1 + var(--b1) * sin(253.125deg + var(--o1)) + var(--P1)) + 0.40625 * var(--Q1) * sin(var(--n1) * 253.125deg + var(--ph) * 1 + var(--b1) * sin(253.125deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 253.125deg + var(--ph) * -1 + var(--b2) * sin(253.125deg + var(--o2)) + var(--P2)) + 0.40625 * var(--Q2) * sin(var(--n2) * 253.125deg + var(--ph) * -1 + var(--b2) * sin(253.125deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 253.125deg + var(--ph) * 2 + var(--b3) * sin(253.125deg + var(--o3)) + var(--P3)) + 0.40625 * var(--Q3) * sin(var(--n3) * 253.125deg + var(--ph) * 2 + var(--b3) * sin(253.125deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(253.125deg) + var(--s2) * sin(253.125deg)) / (1 + var(--W0) + var(--W1) * cos(253.125deg) + var(--W2) * sin(253.125deg))),71.875% calc((var(--y) + var(--G1) * sin(var(--ph) + 155.25deg) * 1.3062 + var(--G2) * sin(439.875deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.71875)) + var(--V) * (var(--L) * 0.4375 + var(--R1) * sin(var(--n1) * 258.75deg + var(--ph) * 1 + var(--b1) * sin(258.75deg + var(--o1)) + var(--P1)) + 0.4375 * var(--Q1) * sin(var(--n1) * 258.75deg + var(--ph) * 1 + var(--b1) * sin(258.75deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 258.75deg + var(--ph) * -1 + var(--b2) * sin(258.75deg + var(--o2)) + var(--P2)) + 0.4375 * var(--Q2) * sin(var(--n2) * 258.75deg + var(--ph) * -1 + var(--b2) * sin(258.75deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 258.75deg + var(--ph) * 2 + var(--b3) * sin(258.75deg + var(--o3)) + var(--P3)) + 0.4375 * var(--Q3) * sin(var(--n3) * 258.75deg + var(--ph) * 2 + var(--b3) * sin(258.75deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(258.75deg) + var(--s2) * sin(258.75deg)) / (1 + var(--W0) + var(--W1) * cos(258.75deg) + var(--W2) * sin(258.75deg))),73.4375% calc((var(--y) + var(--G1) * sin(var(--ph) + 158.625deg) * 1.3281 + var(--G2) * sin(449.437deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.73438)) + var(--V) * (var(--L) * 0.46875 + var(--R1) * sin(var(--n1) * 264.375deg + var(--ph) * 1 + var(--b1) * sin(264.375deg + var(--o1)) + var(--P1)) + 0.46875 * var(--Q1) * sin(var(--n1) * 264.375deg + var(--ph) * 1 + var(--b1) * sin(264.375deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 264.375deg + var(--ph) * -1 + var(--b2) * sin(264.375deg + var(--o2)) + var(--P2)) + 0.46875 * var(--Q2) * sin(var(--n2) * 264.375deg + var(--ph) * -1 + var(--b2) * sin(264.375deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 264.375deg + var(--ph) * 2 + var(--b3) * sin(264.375deg + var(--o3)) + var(--P3)) + 0.46875 * var(--Q3) * sin(var(--n3) * 264.375deg + var(--ph) * 2 + var(--b3) * sin(264.375deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(264.375deg) + var(--s2) * sin(264.375deg)) / (1 + var(--W0) + var(--W1) * cos(264.375deg) + var(--W2) * sin(264.375deg))),75.0% calc((var(--y) + var(--G1) * sin(var(--ph) + 162.0deg) * 1.35 + var(--G2) * sin(459.0deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.75)) + var(--V) * (var(--L) * 0.5 + var(--R1) * sin(var(--n1) * 270.0deg + var(--ph) * 1 + var(--b1) * sin(270.0deg + var(--o1)) + var(--P1)) + 0.5 * var(--Q1) * sin(var(--n1) * 270.0deg + var(--ph) * 1 + var(--b1) * sin(270.0deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 270.0deg + var(--ph) * -1 + var(--b2) * sin(270.0deg + var(--o2)) + var(--P2)) + 0.5 * var(--Q2) * sin(var(--n2) * 270.0deg + var(--ph) * -1 + var(--b2) * sin(270.0deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 270.0deg + var(--ph) * 2 + var(--b3) * sin(270.0deg + var(--o3)) + var(--P3)) + 0.5 * var(--Q3) * sin(var(--n3) * 270.0deg + var(--ph) * 2 + var(--b3) * sin(270.0deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(270.0deg) + var(--s2) * sin(270.0deg)) / (1 + var(--W0) + var(--W1) * cos(270.0deg) + var(--W2) * sin(270.0deg))),76.5625% calc((var(--y) + var(--G1) * sin(var(--ph) + 165.375deg) * 1.3719 + var(--G2) * sin(468.562deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.76562)) + var(--V) * (var(--L) * 0.53125 + var(--R1) * sin(var(--n1) * 275.625deg + var(--ph) * 1 + var(--b1) * sin(275.625deg + var(--o1)) + var(--P1)) + 0.53125 * var(--Q1) * sin(var(--n1) * 275.625deg + var(--ph) * 1 + var(--b1) * sin(275.625deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 275.625deg + var(--ph) * -1 + var(--b2) * sin(275.625deg + var(--o2)) + var(--P2)) + 0.53125 * var(--Q2) * sin(var(--n2) * 275.625deg + var(--ph) * -1 + var(--b2) * sin(275.625deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 275.625deg + var(--ph) * 2 + var(--b3) * sin(275.625deg + var(--o3)) + var(--P3)) + 0.53125 * var(--Q3) * sin(var(--n3) * 275.625deg + var(--ph) * 2 + var(--b3) * sin(275.625deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(275.625deg) + var(--s2) * sin(275.625deg)) / (1 + var(--W0) + var(--W1) * cos(275.625deg) + var(--W2) * sin(275.625deg))),78.125% calc((var(--y) + var(--G1) * sin(var(--ph) + 168.75deg) * 1.3938 + var(--G2) * sin(478.125deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.78125)) + var(--V) * (var(--L) * 0.5625 + var(--R1) * sin(var(--n1) * 281.25deg + var(--ph) * 1 + var(--b1) * sin(281.25deg + var(--o1)) + var(--P1)) + 0.5625 * var(--Q1) * sin(var(--n1) * 281.25deg + var(--ph) * 1 + var(--b1) * sin(281.25deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 281.25deg + var(--ph) * -1 + var(--b2) * sin(281.25deg + var(--o2)) + var(--P2)) + 0.5625 * var(--Q2) * sin(var(--n2) * 281.25deg + var(--ph) * -1 + var(--b2) * sin(281.25deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 281.25deg + var(--ph) * 2 + var(--b3) * sin(281.25deg + var(--o3)) + var(--P3)) + 0.5625 * var(--Q3) * sin(var(--n3) * 281.25deg + var(--ph) * 2 + var(--b3) * sin(281.25deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(281.25deg) + var(--s2) * sin(281.25deg)) / (1 + var(--W0) + var(--W1) * cos(281.25deg) + var(--W2) * sin(281.25deg))),79.6875% calc((var(--y) + var(--G1) * sin(var(--ph) + 172.125deg) * 1.4156 + var(--G2) * sin(487.688deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.79688)) + var(--V) * (var(--L) * 0.59375 + var(--R1) * sin(var(--n1) * 286.875deg + var(--ph) * 1 + var(--b1) * sin(286.875deg + var(--o1)) + var(--P1)) + 0.59375 * var(--Q1) * sin(var(--n1) * 286.875deg + var(--ph) * 1 + var(--b1) * sin(286.875deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 286.875deg + var(--ph) * -1 + var(--b2) * sin(286.875deg + var(--o2)) + var(--P2)) + 0.59375 * var(--Q2) * sin(var(--n2) * 286.875deg + var(--ph) * -1 + var(--b2) * sin(286.875deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 286.875deg + var(--ph) * 2 + var(--b3) * sin(286.875deg + var(--o3)) + var(--P3)) + 0.59375 * var(--Q3) * sin(var(--n3) * 286.875deg + var(--ph) * 2 + var(--b3) * sin(286.875deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(286.875deg) + var(--s2) * sin(286.875deg)) / (1 + var(--W0) + var(--W1) * cos(286.875deg) + var(--W2) * sin(286.875deg))),81.25% calc((var(--y) + var(--G1) * sin(var(--ph) + 175.5deg) * 1.4375 + var(--G2) * sin(497.25deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.8125)) + var(--V) * (var(--L) * 0.625 + var(--R1) * sin(var(--n1) * 292.5deg + var(--ph) * 1 + var(--b1) * sin(292.5deg + var(--o1)) + var(--P1)) + 0.625 * var(--Q1) * sin(var(--n1) * 292.5deg + var(--ph) * 1 + var(--b1) * sin(292.5deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 292.5deg + var(--ph) * -1 + var(--b2) * sin(292.5deg + var(--o2)) + var(--P2)) + 0.625 * var(--Q2) * sin(var(--n2) * 292.5deg + var(--ph) * -1 + var(--b2) * sin(292.5deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 292.5deg + var(--ph) * 2 + var(--b3) * sin(292.5deg + var(--o3)) + var(--P3)) + 0.625 * var(--Q3) * sin(var(--n3) * 292.5deg + var(--ph) * 2 + var(--b3) * sin(292.5deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(292.5deg) + var(--s2) * sin(292.5deg)) / (1 + var(--W0) + var(--W1) * cos(292.5deg) + var(--W2) * sin(292.5deg))),82.8125% calc((var(--y) + var(--G1) * sin(var(--ph) + 178.875deg) * 1.4594 + var(--G2) * sin(506.812deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.82812)) + var(--V) * (var(--L) * 0.65625 + var(--R1) * sin(var(--n1) * 298.125deg + var(--ph) * 1 + var(--b1) * sin(298.125deg + var(--o1)) + var(--P1)) + 0.65625 * var(--Q1) * sin(var(--n1) * 298.125deg + var(--ph) * 1 + var(--b1) * sin(298.125deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 298.125deg + var(--ph) * -1 + var(--b2) * sin(298.125deg + var(--o2)) + var(--P2)) + 0.65625 * var(--Q2) * sin(var(--n2) * 298.125deg + var(--ph) * -1 + var(--b2) * sin(298.125deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 298.125deg + var(--ph) * 2 + var(--b3) * sin(298.125deg + var(--o3)) + var(--P3)) + 0.65625 * var(--Q3) * sin(var(--n3) * 298.125deg + var(--ph) * 2 + var(--b3) * sin(298.125deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(298.125deg) + var(--s2) * sin(298.125deg)) / (1 + var(--W0) + var(--W1) * cos(298.125deg) + var(--W2) * sin(298.125deg))),84.375% calc((var(--y) + var(--G1) * sin(var(--ph) + 182.25deg) * 1.4812 + var(--G2) * sin(516.375deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.84375)) + var(--V) * (var(--L) * 0.6875 + var(--R1) * sin(var(--n1) * 303.75deg + var(--ph) * 1 + var(--b1) * sin(303.75deg + var(--o1)) + var(--P1)) + 0.6875 * var(--Q1) * sin(var(--n1) * 303.75deg + var(--ph) * 1 + var(--b1) * sin(303.75deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 303.75deg + var(--ph) * -1 + var(--b2) * sin(303.75deg + var(--o2)) + var(--P2)) + 0.6875 * var(--Q2) * sin(var(--n2) * 303.75deg + var(--ph) * -1 + var(--b2) * sin(303.75deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 303.75deg + var(--ph) * 2 + var(--b3) * sin(303.75deg + var(--o3)) + var(--P3)) + 0.6875 * var(--Q3) * sin(var(--n3) * 303.75deg + var(--ph) * 2 + var(--b3) * sin(303.75deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(303.75deg) + var(--s2) * sin(303.75deg)) / (1 + var(--W0) + var(--W1) * cos(303.75deg) + var(--W2) * sin(303.75deg))),85.9375% calc((var(--y) + var(--G1) * sin(var(--ph) + 185.625deg) * 1.5031 + var(--G2) * sin(525.938deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.85938)) + var(--V) * (var(--L) * 0.71875 + var(--R1) * sin(var(--n1) * 309.375deg + var(--ph) * 1 + var(--b1) * sin(309.375deg + var(--o1)) + var(--P1)) + 0.71875 * var(--Q1) * sin(var(--n1) * 309.375deg + var(--ph) * 1 + var(--b1) * sin(309.375deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 309.375deg + var(--ph) * -1 + var(--b2) * sin(309.375deg + var(--o2)) + var(--P2)) + 0.71875 * var(--Q2) * sin(var(--n2) * 309.375deg + var(--ph) * -1 + var(--b2) * sin(309.375deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 309.375deg + var(--ph) * 2 + var(--b3) * sin(309.375deg + var(--o3)) + var(--P3)) + 0.71875 * var(--Q3) * sin(var(--n3) * 309.375deg + var(--ph) * 2 + var(--b3) * sin(309.375deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(309.375deg) + var(--s2) * sin(309.375deg)) / (1 + var(--W0) + var(--W1) * cos(309.375deg) + var(--W2) * sin(309.375deg))),87.5% calc((var(--y) + var(--G1) * sin(var(--ph) + 189.0deg) * 1.525 + var(--G2) * sin(535.5deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.875)) + var(--V) * (var(--L) * 0.75 + var(--R1) * sin(var(--n1) * 315.0deg + var(--ph) * 1 + var(--b1) * sin(315.0deg + var(--o1)) + var(--P1)) + 0.75 * var(--Q1) * sin(var(--n1) * 315.0deg + var(--ph) * 1 + var(--b1) * sin(315.0deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 315.0deg + var(--ph) * -1 + var(--b2) * sin(315.0deg + var(--o2)) + var(--P2)) + 0.75 * var(--Q2) * sin(var(--n2) * 315.0deg + var(--ph) * -1 + var(--b2) * sin(315.0deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 315.0deg + var(--ph) * 2 + var(--b3) * sin(315.0deg + var(--o3)) + var(--P3)) + 0.75 * var(--Q3) * sin(var(--n3) * 315.0deg + var(--ph) * 2 + var(--b3) * sin(315.0deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(315.0deg) + var(--s2) * sin(315.0deg)) / (1 + var(--W0) + var(--W1) * cos(315.0deg) + var(--W2) * sin(315.0deg))),89.0625% calc((var(--y) + var(--G1) * sin(var(--ph) + 192.375deg) * 1.5469 + var(--G2) * sin(545.062deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.89062)) + var(--V) * (var(--L) * 0.78125 + var(--R1) * sin(var(--n1) * 320.625deg + var(--ph) * 1 + var(--b1) * sin(320.625deg + var(--o1)) + var(--P1)) + 0.78125 * var(--Q1) * sin(var(--n1) * 320.625deg + var(--ph) * 1 + var(--b1) * sin(320.625deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 320.625deg + var(--ph) * -1 + var(--b2) * sin(320.625deg + var(--o2)) + var(--P2)) + 0.78125 * var(--Q2) * sin(var(--n2) * 320.625deg + var(--ph) * -1 + var(--b2) * sin(320.625deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 320.625deg + var(--ph) * 2 + var(--b3) * sin(320.625deg + var(--o3)) + var(--P3)) + 0.78125 * var(--Q3) * sin(var(--n3) * 320.625deg + var(--ph) * 2 + var(--b3) * sin(320.625deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(320.625deg) + var(--s2) * sin(320.625deg)) / (1 + var(--W0) + var(--W1) * cos(320.625deg) + var(--W2) * sin(320.625deg))),90.625% calc((var(--y) + var(--G1) * sin(var(--ph) + 195.75deg) * 1.5687 + var(--G2) * sin(554.625deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.90625)) + var(--V) * (var(--L) * 0.8125 + var(--R1) * sin(var(--n1) * 326.25deg + var(--ph) * 1 + var(--b1) * sin(326.25deg + var(--o1)) + var(--P1)) + 0.8125 * var(--Q1) * sin(var(--n1) * 326.25deg + var(--ph) * 1 + var(--b1) * sin(326.25deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 326.25deg + var(--ph) * -1 + var(--b2) * sin(326.25deg + var(--o2)) + var(--P2)) + 0.8125 * var(--Q2) * sin(var(--n2) * 326.25deg + var(--ph) * -1 + var(--b2) * sin(326.25deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 326.25deg + var(--ph) * 2 + var(--b3) * sin(326.25deg + var(--o3)) + var(--P3)) + 0.8125 * var(--Q3) * sin(var(--n3) * 326.25deg + var(--ph) * 2 + var(--b3) * sin(326.25deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(326.25deg) + var(--s2) * sin(326.25deg)) / (1 + var(--W0) + var(--W1) * cos(326.25deg) + var(--W2) * sin(326.25deg))),92.1875% calc((var(--y) + var(--G1) * sin(var(--ph) + 199.125deg) * 1.5906 + var(--G2) * sin(564.188deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.92188)) + var(--V) * (var(--L) * 0.84375 + var(--R1) * sin(var(--n1) * 331.875deg + var(--ph) * 1 + var(--b1) * sin(331.875deg + var(--o1)) + var(--P1)) + 0.84375 * var(--Q1) * sin(var(--n1) * 331.875deg + var(--ph) * 1 + var(--b1) * sin(331.875deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 331.875deg + var(--ph) * -1 + var(--b2) * sin(331.875deg + var(--o2)) + var(--P2)) + 0.84375 * var(--Q2) * sin(var(--n2) * 331.875deg + var(--ph) * -1 + var(--b2) * sin(331.875deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 331.875deg + var(--ph) * 2 + var(--b3) * sin(331.875deg + var(--o3)) + var(--P3)) + 0.84375 * var(--Q3) * sin(var(--n3) * 331.875deg + var(--ph) * 2 + var(--b3) * sin(331.875deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(331.875deg) + var(--s2) * sin(331.875deg)) / (1 + var(--W0) + var(--W1) * cos(331.875deg) + var(--W2) * sin(331.875deg))),93.75% calc((var(--y) + var(--G1) * sin(var(--ph) + 202.5deg) * 1.6125 + var(--G2) * sin(573.75deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.9375)) + var(--V) * (var(--L) * 0.875 + var(--R1) * sin(var(--n1) * 337.5deg + var(--ph) * 1 + var(--b1) * sin(337.5deg + var(--o1)) + var(--P1)) + 0.875 * var(--Q1) * sin(var(--n1) * 337.5deg + var(--ph) * 1 + var(--b1) * sin(337.5deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 337.5deg + var(--ph) * -1 + var(--b2) * sin(337.5deg + var(--o2)) + var(--P2)) + 0.875 * var(--Q2) * sin(var(--n2) * 337.5deg + var(--ph) * -1 + var(--b2) * sin(337.5deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 337.5deg + var(--ph) * 2 + var(--b3) * sin(337.5deg + var(--o3)) + var(--P3)) + 0.875 * var(--Q3) * sin(var(--n3) * 337.5deg + var(--ph) * 2 + var(--b3) * sin(337.5deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(337.5deg) + var(--s2) * sin(337.5deg)) / (1 + var(--W0) + var(--W1) * cos(337.5deg) + var(--W2) * sin(337.5deg))),95.3125% calc((var(--y) + var(--G1) * sin(var(--ph) + 205.875deg) * 1.6344 + var(--G2) * sin(583.312deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.95312)) + var(--V) * (var(--L) * 0.90625 + var(--R1) * sin(var(--n1) * 343.125deg + var(--ph) * 1 + var(--b1) * sin(343.125deg + var(--o1)) + var(--P1)) + 0.90625 * var(--Q1) * sin(var(--n1) * 343.125deg + var(--ph) * 1 + var(--b1) * sin(343.125deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 343.125deg + var(--ph) * -1 + var(--b2) * sin(343.125deg + var(--o2)) + var(--P2)) + 0.90625 * var(--Q2) * sin(var(--n2) * 343.125deg + var(--ph) * -1 + var(--b2) * sin(343.125deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 343.125deg + var(--ph) * 2 + var(--b3) * sin(343.125deg + var(--o3)) + var(--P3)) + 0.90625 * var(--Q3) * sin(var(--n3) * 343.125deg + var(--ph) * 2 + var(--b3) * sin(343.125deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(343.125deg) + var(--s2) * sin(343.125deg)) / (1 + var(--W0) + var(--W1) * cos(343.125deg) + var(--W2) * sin(343.125deg))),96.875% calc((var(--y) + var(--G1) * sin(var(--ph) + 209.25deg) * 1.6562 + var(--G2) * sin(592.875deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.96875)) + var(--V) * (var(--L) * 0.9375 + var(--R1) * sin(var(--n1) * 348.75deg + var(--ph) * 1 + var(--b1) * sin(348.75deg + var(--o1)) + var(--P1)) + 0.9375 * var(--Q1) * sin(var(--n1) * 348.75deg + var(--ph) * 1 + var(--b1) * sin(348.75deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 348.75deg + var(--ph) * -1 + var(--b2) * sin(348.75deg + var(--o2)) + var(--P2)) + 0.9375 * var(--Q2) * sin(var(--n2) * 348.75deg + var(--ph) * -1 + var(--b2) * sin(348.75deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 348.75deg + var(--ph) * 2 + var(--b3) * sin(348.75deg + var(--o3)) + var(--P3)) + 0.9375 * var(--Q3) * sin(var(--n3) * 348.75deg + var(--ph) * 2 + var(--b3) * sin(348.75deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(348.75deg) + var(--s2) * sin(348.75deg)) / (1 + var(--W0) + var(--W1) * cos(348.75deg) + var(--W2) * sin(348.75deg))),98.4375% calc((var(--y) + var(--G1) * sin(var(--ph) + 212.625deg) * 1.6781 + var(--G2) * sin(602.438deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 0.98438)) + var(--V) * (var(--L) * 0.96875 + var(--R1) * sin(var(--n1) * 354.375deg + var(--ph) * 1 + var(--b1) * sin(354.375deg + var(--o1)) + var(--P1)) + 0.96875 * var(--Q1) * sin(var(--n1) * 354.375deg + var(--ph) * 1 + var(--b1) * sin(354.375deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 354.375deg + var(--ph) * -1 + var(--b2) * sin(354.375deg + var(--o2)) + var(--P2)) + 0.96875 * var(--Q2) * sin(var(--n2) * 354.375deg + var(--ph) * -1 + var(--b2) * sin(354.375deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 354.375deg + var(--ph) * 2 + var(--b3) * sin(354.375deg + var(--o3)) + var(--P3)) + 0.96875 * var(--Q3) * sin(var(--n3) * 354.375deg + var(--ph) * 2 + var(--b3) * sin(354.375deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(354.375deg) + var(--s2) * sin(354.375deg)) / (1 + var(--W0) + var(--W1) * cos(354.375deg) + var(--W2) * sin(354.375deg))),100.0% calc((var(--y) + var(--G1) * sin(var(--ph) + 216.0deg) * 1.7 + var(--G2) * sin(612.0deg - var(--ph) * 2 + 40deg) + var(--f) * (var(--lift) + var(--A) * var(--ab) * sin(var(--ph) + var(--k) * 1.0)) + var(--V) * (var(--L) * 1.0 + var(--R1) * sin(var(--n1) * 360.0deg + var(--ph) * 1 + var(--b1) * sin(360.0deg + var(--o1)) + var(--P1)) + 1.0 * var(--Q1) * sin(var(--n1) * 360.0deg + var(--ph) * 1 + var(--b1) * sin(360.0deg + var(--o1)) + var(--T1)) + var(--R2) * sin(var(--n2) * 360.0deg + var(--ph) * -1 + var(--b2) * sin(360.0deg + var(--o2)) + var(--P2)) + 1.0 * var(--Q2) * sin(var(--n2) * 360.0deg + var(--ph) * -1 + var(--b2) * sin(360.0deg + var(--o2)) + var(--T2)) + var(--R3) * sin(var(--n3) * 360.0deg + var(--ph) * 2 + var(--b3) * sin(360.0deg + var(--o3)) + var(--P3)) + 1.0 * var(--Q3) * sin(var(--n3) * 360.0deg + var(--ph) * 2 + var(--b3) * sin(360.0deg + var(--o3)) + var(--T3))) + var(--s0) + var(--s1) * cos(360.0deg) + var(--s2) * sin(360.0deg)) / (1 + var(--W0) + var(--W1) * cos(360.0deg) + var(--W2) * sin(360.0deg))),100% 100%,0% 100%)}
+.s:first-child{clip-path:none}
+.app:has(#w0:checked){--sel:0}.app:has(#w1:checked){--sel:1}.app:has(#w2:checked){--sel:2}.app:has(#w3:checked){--sel:3}.app:has(#w4:checked){--sel:4}.app:has(#w5:checked){--sel:5}.app:has(#w6:checked){--sel:6}.app:has(#w7:checked){--sel:7}.app:has(#w8:checked){--sel:8}.app:has(#w9:checked){--sel:9}.app:has(#w10:checked){--sel:10}.app:has(#w11:checked){--sel:11}
+.app:has(#pA:checked) .stack{--n1:1.0;--b1:40deg;--o1:316deg;--n2:2.4;--b2:60deg;--o2:35deg;--n3:4.7;--b3:30deg;--o3:49deg}
+.app:has(#pA:checked) .s:nth-child(2){--y:6.17%;--L:-0.165%;--R1:3.130%;--P1:43.2deg;--Q1:1.747%;--T1:44.8deg;--R2:1.630%;--P2:232.3deg;--Q2:1.064%;--T2:243.5deg;--R3:1.156%;--P3:128.8deg;--Q3:0.760%;--T3:133.4deg}
+.app:has(#pA:checked) .s:nth-child(3){--y:15.65%;--L:-0.455%;--R1:1.375%;--P1:40.2deg;--Q1:0.709%;--T1:43.6deg;--R2:1.375%;--P2:187.9deg;--Q2:0.754%;--T2:203.6deg;--R3:1.267%;--P3:135.2deg;--Q3:0.831%;--T3:138.8deg}
+.app:has(#pA:checked) .s:nth-child(4){--y:23.25%;--L:-0.279%;--R1:1.704%;--P1:86.0deg;--Q1:1.026%;--T1:95.5deg;--R2:1.975%;--P2:164.1deg;--Q2:1.057%;--T2:170.4deg;--R3:1.363%;--P3:146.4deg;--Q3:0.904%;--T3:149.7deg}
+.app:has(#pA:checked) .s:nth-child(5){--y:33.37%;--L:-0.299%;--R1:1.603%;--P1:148.9deg;--Q1:0.999%;--T1:141.7deg;--R2:0.771%;--P2:200.1deg;--Q2:0.538%;--T2:201.2deg;--R3:1.414%;--P3:173.3deg;--Q3:0.923%;--T3:168.5deg}
+.app:has(#pA:checked) .s:nth-child(6){--y:43.73%;--L:-0.152%;--R1:0.303%;--P1:123.8deg;--Q1:0.243%;--T1:89.2deg;--R2:1.254%;--P2:272.5deg;--Q2:0.841%;--T2:270.6deg;--R3:0.654%;--P3:169.4deg;--Q3:0.435%;--T3:158.9deg}
+.app:has(#pA:checked) .s:nth-child(7){--y:48.04%;--L:-0.054%;--R1:0.403%;--P1:200.0deg;--Q1:0.161%;--T1:197.5deg;--R2:0.891%;--P2:290.3deg;--Q2:0.565%;--T2:290.4deg;--R3:0.437%;--P3:201.9deg;--Q3:0.236%;--T3:193.6deg}
+.app:has(#pA:checked) .s:nth-child(8){--y:51.78%;--L:-0.001%;--R1:0.219%;--P1:261.2deg;--Q1:0.111%;--T1:300.6deg;--R2:1.300%;--P2:302.3deg;--Q2:0.814%;--T2:302.1deg;--R3:0.862%;--P3:203.3deg;--Q3:0.492%;--T3:199.5deg}
+.app:has(#pA:checked) .s:nth-child(9){--y:64.43%;--L:0.328%;--R1:1.106%;--P1:257.8deg;--Q1:0.703%;--T1:263.2deg;--R2:1.097%;--P2:17.1deg;--Q2:0.743%;--T2:23.8deg;--R3:1.696%;--P3:269.0deg;--Q3:1.109%;--T3:273.4deg}
+.app:has(#pA:checked) .s:nth-child(10){--y:70.83%;--L:0.285%;--R1:1.357%;--P1:246.0deg;--Q1:0.857%;--T1:249.8deg;--R2:1.396%;--P2:51.0deg;--Q2:0.988%;--T2:55.1deg;--R3:1.573%;--P3:302.4deg;--Q3:1.079%;--T3:307.1deg}
+.app:has(#pA:checked) .s:nth-child(11){--y:76.96%;--L:0.421%;--R1:1.497%;--P1:254.7deg;--Q1:0.920%;--T1:255.6deg;--R2:2.012%;--P2:30.8deg;--Q2:1.216%;--T2:40.3deg;--R3:1.964%;--P3:338.7deg;--Q3:1.227%;--T3:330.7deg}
+.app:has(#pA:checked) .s:nth-child(12){--y:91.32%;--L:0.370%;--R1:1.722%;--P1:259.5deg;--Q1:1.080%;--T1:260.9deg;--R2:1.970%;--P2:82.2deg;--Q2:1.438%;--T2:94.0deg;--R3:3.641%;--P3:22.8deg;--Q3:2.323%;--T3:22.6deg}
+.app:has(#pA:checked) .b:nth-child(1){--h:6}.app:has(#pA:checked) .b:nth-child(1) em::after{content:"1,0"}
+.app:has(#pA:checked) .b:nth-child(2){--h:9}.app:has(#pA:checked) .b:nth-child(2) em::after{content:"1,0"}
+.app:has(#pA:checked) .b:nth-child(3){--h:8}.app:has(#pA:checked) .b:nth-child(3) em::after{content:"1,0"}
+.app:has(#pA:checked) .b:nth-child(4){--h:10}.app:has(#pA:checked) .b:nth-child(4) em::after{content:"1,0"}
+.app:has(#pA:checked) .b:nth-child(5){--h:10}.app:has(#pA:checked) .b:nth-child(5) em::after{content:"1,0"}
+.app:has(#pA:checked) .b:nth-child(6){--h:4}.app:has(#pA:checked) .b:nth-child(6) em::after{content:"2,4"}
+.app:has(#pA:checked) .b:nth-child(7){--h:4}.app:has(#pA:checked) .b:nth-child(7) em::after{content:"2,4"}
+.app:has(#pA:checked) .b:nth-child(8){--h:13}.app:has(#pA:checked) .b:nth-child(8) em::after{content:"4,7"}
+.app:has(#pA:checked) .b:nth-child(9){--h:6}.app:has(#pA:checked) .b:nth-child(9) em::after{content:"4,7"}
+.app:has(#pA:checked) .b:nth-child(10){--h:6}.app:has(#pA:checked) .b:nth-child(10) em::after{content:"4,7"}
+.app:has(#pA:checked) .b:nth-child(11){--h:14}.app:has(#pA:checked) .b:nth-child(11) em::after{content:"4,7"}
+.app:has(#pA:checked) .b:nth-child(12){--h:9}.app:has(#pA:checked) .b:nth-child(12) em::after{content:"4,7"}
+.app:has(#pB:checked) .stack{--n1:0.7;--b1:20deg;--o1:31deg;--n2:1.6;--b2:35deg;--o2:120deg;--n3:3.1;--b3:15deg;--o3:347deg}
+.app:has(#pB:checked) .s:nth-child(2){--y:7.85%;--L:-6.601%;--R1:1.771%;--P1:247.1deg;--Q1:1.320%;--T1:68.7deg;--R2:0.731%;--P2:255.3deg;--Q2:0.258%;--T2:129.6deg;--R3:0.916%;--P3:132.2deg;--Q3:0.462%;--T3:317.1deg}
+.app:has(#pB:checked) .s:nth-child(3){--y:16.76%;--L:-4.535%;--R1:1.470%;--P1:254.3deg;--Q1:1.182%;--T1:73.1deg;--R2:0.790%;--P2:333.2deg;--Q2:0.576%;--T2:176.4deg;--R3:0.442%;--P3:169.2deg;--Q3:0.258%;--T3:351.1deg}
+.app:has(#pB:checked) .s:nth-child(4){--y:29.32%;--L:-1.826%;--R1:0.327%;--P1:297.9deg;--Q1:0.249%;--T1:112.7deg;--R2:0.721%;--P2:256.0deg;--Q2:0.337%;--T2:67.5deg;--R3:0.574%;--P3:167.3deg;--Q3:0.364%;--T3:348.2deg}
+.app:has(#pB:checked) .s:nth-child(5){--y:37.30%;--L:0.529%;--R1:0.301%;--P1:13.3deg;--Q1:0.198%;--T1:187.9deg;--R2:1.475%;--P2:259.8deg;--Q2:0.871%;--T2:77.4deg;--R3:0.553%;--P3:163.4deg;--Q3:0.349%;--T3:343.8deg}
+.app:has(#pB:checked) .s:nth-child(6){--y:45.70%;--L:3.217%;--R1:0.464%;--P1:255.5deg;--Q1:0.200%;--T1:95.2deg;--R2:1.055%;--P2:281.1deg;--Q2:0.668%;--T2:91.0deg;--R3:0.578%;--P3:162.9deg;--Q3:0.359%;--T3:343.4deg}
+.app:has(#pB:checked) .s:nth-child(7){--y:54.89%;--L:5.239%;--R1:0.292%;--P1:78.4deg;--Q1:0.281%;--T1:243.6deg;--R2:0.464%;--P2:286.2deg;--Q2:0.309%;--T2:83.8deg;--R3:0.079%;--P3:111.4deg;--Q3:0.050%;--T3:298.8deg}
+.app:has(#pB:checked) .s:nth-child(8){--y:60.07%;--L:4.137%;--R1:0.328%;--P1:316.5deg;--Q1:0.202%;--T1:192.1deg;--R2:0.034%;--P2:162.0deg;--Q2:0.157%;--T2:50.8deg;--R3:0.146%;--P3:332.8deg;--Q3:0.043%;--T3:161.6deg}
+.app:has(#pB:checked) .s:nth-child(9){--y:68.51%;--L:2.432%;--R1:0.867%;--P1:56.6deg;--Q1:0.740%;--T1:241.7deg;--R2:0.660%;--P2:143.0deg;--Q2:0.435%;--T2:343.1deg;--R3:0.321%;--P3:318.8deg;--Q3:0.155%;--T3:136.5deg}
+.app:has(#pB:checked) .s:nth-child(10){--y:78.13%;--L:1.092%;--R1:0.185%;--P1:204.0deg;--Q1:0.151%;--T1:346.6deg;--R2:0.857%;--P2:83.6deg;--Q2:0.481%;--T2:262.4deg;--R3:0.715%;--P3:340.3deg;--Q3:0.463%;--T3:163.9deg}
+.app:has(#pB:checked) .s:nth-child(11){--y:89.37%;--L:-1.331%;--R1:1.352%;--P1:83.0deg;--Q1:0.813%;--T1:267.5deg;--R2:1.612%;--P2:88.0deg;--Q2:0.894%;--T2:267.3deg;--R3:0.836%;--P3:327.3deg;--Q3:0.523%;--T3:152.1deg}
+.app:has(#pB:checked) .s:nth-child(12){--y:93.64%;--L:-2.352%;--R1:1.664%;--P1:90.4deg;--Q1:0.971%;--T1:272.9deg;--R2:1.825%;--P2:90.3deg;--Q2:0.998%;--T2:269.4deg;--R3:1.024%;--P3:341.9deg;--Q3:0.620%;--T3:163.2deg}
+.app:has(#pB:checked) .b:nth-child(1){--h:8}.app:has(#pB:checked) .b:nth-child(1) em::after{content:"1,6"}
+.app:has(#pB:checked) .b:nth-child(2){--h:9}.app:has(#pB:checked) .b:nth-child(2) em::after{content:"1,6"}
+.app:has(#pB:checked) .b:nth-child(3){--h:13}.app:has(#pB:checked) .b:nth-child(3) em::after{content:"0,7"}
+.app:has(#pB:checked) .b:nth-child(4){--h:8}.app:has(#pB:checked) .b:nth-child(4) em::after{content:"1,6"}
+.app:has(#pB:checked) .b:nth-child(5){--h:8}.app:has(#pB:checked) .b:nth-child(5) em::after{content:"0,7"}
+.app:has(#pB:checked) .b:nth-child(6){--h:9}.app:has(#pB:checked) .b:nth-child(6) em::after{content:"0,7"}
+.app:has(#pB:checked) .b:nth-child(7){--h:5}.app:has(#pB:checked) .b:nth-child(7) em::after{content:"0,7"}
+.app:has(#pB:checked) .b:nth-child(8){--h:8}.app:has(#pB:checked) .b:nth-child(8) em::after{content:"0,7"}
+.app:has(#pB:checked) .b:nth-child(9){--h:10}.app:has(#pB:checked) .b:nth-child(9) em::after{content:"0,7"}
+.app:has(#pB:checked) .b:nth-child(10){--h:11}.app:has(#pB:checked) .b:nth-child(10) em::after{content:"0,7"}
+.app:has(#pB:checked) .b:nth-child(11){--h:4}.app:has(#pB:checked) .b:nth-child(11) em::after{content:"0,7"}
+.app:has(#pB:checked) .b:nth-child(12){--h:6}.app:has(#pB:checked) .b:nth-child(12) em::after{content:"1,6"}
+.app:has(#pC:checked) .stack{--n1:1.3;--b1:80deg;--o1:188deg;--n2:3.2;--b2:75deg;--o2:130deg;--n3:5.4;--b3:85deg;--o3:291deg}
+.app:has(#pC:checked) .s:nth-child(2){--y:3.98%;--L:1.482%;--R1:0.565%;--P1:291.0deg;--Q1:0.542%;--T1:163.3deg;--R2:0.656%;--P2:251.1deg;--Q2:0.775%;--T2:150.4deg;--R3:4.875%;--P3:200.7deg;--Q3:3.758%;--T3:251.6deg}
+.app:has(#pC:checked) .s:nth-child(3){--y:23.27%;--L:0.469%;--R1:0.621%;--P1:317.1deg;--Q1:0.424%;--T1:148.4deg;--R2:0.611%;--P2:289.3deg;--Q2:0.583%;--T2:135.2deg;--R3:2.617%;--P3:118.5deg;--Q3:1.372%;--T3:310.3deg}
+.app:has(#pC:checked) .s:nth-child(4){--y:26.98%;--L:0.427%;--R1:0.497%;--P1:141.5deg;--Q1:0.176%;--T1:296.0deg;--R2:0.614%;--P2:287.3deg;--Q2:0.580%;--T2:134.2deg;--R3:2.465%;--P3:120.7deg;--Q3:1.305%;--T3:313.0deg}
+.app:has(#pC:checked) .s:nth-child(5){--y:32.22%;--L:0.089%;--R1:0.541%;--P1:140.3deg;--Q1:0.183%;--T1:296.4deg;--R2:2.270%;--P2:333.8deg;--Q2:0.861%;--T2:145.8deg;--R3:2.418%;--P3:118.6deg;--Q3:1.294%;--T3:312.5deg}
+.app:has(#pC:checked) .s:nth-child(6){--y:45.57%;--L:-0.112%;--R1:0.219%;--P1:176.2deg;--Q1:0.027%;--T1:152.0deg;--R2:2.244%;--P2:337.7deg;--Q2:0.837%;--T2:151.1deg;--R3:1.922%;--P3:335.9deg;--Q3:0.907%;--T3:138.7deg}
+.app:has(#pC:checked) .s:nth-child(7){--y:49.61%;--L:-0.149%;--R1:0.059%;--P1:96.7deg;--Q1:0.040%;--T1:38.1deg;--R2:2.353%;--P2:338.2deg;--Q2:0.809%;--T2:150.5deg;--R3:2.854%;--P3:310.1deg;--Q3:0.700%;--T3:160.6deg}
+.app:has(#pC:checked) .s:nth-child(8){--y:55.62%;--L:-0.219%;--R1:0.133%;--P1:22.7deg;--Q1:0.131%;--T1:8.1deg;--R2:2.252%;--P2:334.9deg;--Q2:0.882%;--T2:157.5deg;--R3:2.637%;--P3:342.4deg;--Q3:1.295%;--T3:96.5deg}
+.app:has(#pC:checked) .s:nth-child(9){--y:69.81%;--L:0.012%;--R1:0.240%;--P1:7.0deg;--Q1:0.080%;--T1:21.2deg;--R2:2.686%;--P2:162.3deg;--Q2:1.469%;--T2:339.8deg;--R3:2.695%;--P3:343.7deg;--Q3:1.279%;--T3:98.2deg}
+.app:has(#pC:checked) .s:nth-child(10){--y:74.88%;--L:-0.165%;--R1:0.162%;--P1:348.6deg;--Q1:0.041%;--T1:3.9deg;--R2:2.859%;--P2:163.4deg;--Q2:1.397%;--T2:338.8deg;--R3:1.168%;--P3:334.9deg;--Q3:1.610%;--T3:121.2deg}
+.app:has(#pC:checked) .s:nth-child(11){--y:79.47%;--L:-0.547%;--R1:0.186%;--P1:2.1deg;--Q1:0.034%;--T1:343.5deg;--R2:2.489%;--P2:133.7deg;--Q2:1.275%;--T2:319.9deg;--R3:1.082%;--P3:328.0deg;--Q3:1.609%;--T3:119.4deg}
+.app:has(#pC:checked) .s:nth-child(12){--y:95.32%;--L:-1.287%;--R1:0.372%;--P1:153.6deg;--Q1:0.457%;--T1:343.0deg;--R2:2.521%;--P2:126.3deg;--Q2:1.280%;--T2:308.6deg;--R3:2.558%;--P3:162.5deg;--Q3:1.860%;--T3:11.1deg}
+.app:has(#pC:checked) .b:nth-child(1){--h:4}.app:has(#pC:checked) .b:nth-child(1) em::after{content:"1,3"}
+.app:has(#pC:checked) .b:nth-child(2){--h:19}.app:has(#pC:checked) .b:nth-child(2) em::after{content:"5,4"}
+.app:has(#pC:checked) .b:nth-child(3){--h:4}.app:has(#pC:checked) .b:nth-child(3) em::after{content:"1,3"}
+.app:has(#pC:checked) .b:nth-child(4){--h:5}.app:has(#pC:checked) .b:nth-child(4) em::after{content:"3,2"}
+.app:has(#pC:checked) .b:nth-child(5){--h:13}.app:has(#pC:checked) .b:nth-child(5) em::after{content:"5,4"}
+.app:has(#pC:checked) .b:nth-child(6){--h:4}.app:has(#pC:checked) .b:nth-child(6) em::after{content:"5,4"}
+.app:has(#pC:checked) .b:nth-child(7){--h:6}.app:has(#pC:checked) .b:nth-child(7) em::after{content:"5,4"}
+.app:has(#pC:checked) .b:nth-child(8){--h:14}.app:has(#pC:checked) .b:nth-child(8) em::after{content:"3,2"}
+.app:has(#pC:checked) .b:nth-child(9){--h:5}.app:has(#pC:checked) .b:nth-child(9) em::after{content:"5,4"}
+.app:has(#pC:checked) .b:nth-child(10){--h:5}.app:has(#pC:checked) .b:nth-child(10) em::after{content:"3,2"}
+.app:has(#pC:checked) .b:nth-child(11){--h:16}.app:has(#pC:checked) .b:nth-child(11) em::after{content:"5,4"}
+.app:has(#pC:checked) .b:nth-child(12){--h:5}.app:has(#pC:checked) .b:nth-child(12) em::after{content:"3,2"}
+
+@keyframes flow{to{--ph:360deg}}
+@keyframes lift{from{--lift:-3.2%}to{--lift:3.2%}}
+.app:has(#m1:checked) .stack{animation:flow var(--dur) linear infinite}
+.app:has(#m2:checked) .stack{animation:lift calc(var(--dur)/2) ease-in-out infinite alternate}
+/* Ton: JavaScript treibt die Phase, CSS nur noch das Heben */
+.app.audio .stack{animation:none!important}   /* Ton an: jede Bewegung kommt aus dem Ton */
+.app:has(#m3:checked) .stack{animation:flow var(--dur) linear infinite,lift calc(var(--dur)/2) ease-in-out infinite alternate}
+.app:has(#t1:checked){--dur:11s}.app:has(#t2:checked){--dur:6s}.app:has(#t3:checked){--dur:2.6s}
+.app:has(#a1:checked){--A:2%}.app:has(#a2:checked){--A:4.5%}.app:has(#a3:checked){--A:6.5%}
+.app:has(#k1:checked){--k:360deg}.app:has(#k2:checked){--k:720deg}.app:has(#k3:checked){--k:1080deg}
+.app:has(#rot:checked) .stack{rotate:90deg}
+.app:has(#u1:checked) .stack{--U:.45}.app:has(#u2:checked) .stack{--U:1}.app:has(#u3:checked) .stack{--U:1.6}
+.app:has(#pause:checked) .stack{animation-play-state:paused}
+
+/* ---- Schalter ---- */
+.ctl{width:100%;max-width:520px;display:grid;gap:16px}
+.row{display:grid;gap:8px}
+.row>span{font-size:14px;color:var(--mute);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:inherit;color:inherit}
+.chips :is(label,button){min-height:44px;padding:10px 16px;border:1px solid var(--line);border-radius:999px;background:var(--chip);
+  cursor:pointer;user-select:none;font-weight:500;transition:background .2s,color .2s,border-color .2s;display:inline-flex;align-items:center;gap:8px}
+.chips :is(label,button):hover{border-color:var(--on)}
+.chips button:focus-visible,.file:focus-within{outline:3px solid var(--on);outline-offset:3px}
+.spec{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;height:40px;align-items:end;padding:2px 0;border-bottom:1px solid var(--line)}
+.spec i{height:calc(3px + var(--v,0) * 34px);background:var(--c);border-radius:2px 2px 0 0}
+#aud{width:100%;height:40px}
+.msg{font-size:14px;color:var(--mute);margin:0}
+.aset{border:1px solid var(--line);border-radius:10px;background:var(--chip)}
+.aset summary{cursor:pointer;padding:12px 16px;font-weight:500;min-height:44px}
+.aset summary:focus-visible{outline:3px solid var(--on);outline-offset:2px;border-radius:10px}
+.sets{display:grid;gap:14px;padding:4px 16px 16px}
+.set{display:grid;grid-template-columns:7.4em minmax(0,1fr);gap:4px 10px;align-items:center}
+.set>label{font-size:14px;font-weight:500}
+.set>.sc~.sc,.set>small{grid-column:2}
+.set small{font-size:13px;color:var(--mute);line-height:1.3}
+.sc{display:flex;gap:8px;align-items:center;min-width:0}
+.sc input[type=range]{position:static;opacity:1;pointer-events:auto;flex:1;min-width:60px;accent-color:var(--on);height:32px}
+.sc select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px;max-width:9.5em}
+.sc output{width:3.8em;text-align:right;font:13px "JetBrains Mono",ui-monospace,monospace;color:var(--mute);flex:none}
+.lnk{justify-self:start;font:inherit;font-size:14px;color:var(--on);background:none;border:0;padding:10px 0;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:420px){.set{grid-template-columns:minmax(0,1fr)}.set>.sc~.sc,.set>small{grid-column:1}}
+input:checked+label{background:var(--on);border-color:var(--on);color:var(--onink)}
+input:focus-visible+label{outline:3px solid var(--on);outline-offset:3px}
+.sw::before{content:"";width:14px;height:14px;border-radius:3px;border:1.5px solid currentColor}
+input:checked+.sw::before{background:currentColor;box-shadow:inset 0 0 0 2px var(--on)}
+.now{font-size:14px;color:var(--mute);margin:-12px 0 0;text-align:center}
+.now b{color:var(--ink);font-weight:600}
+.now b::after{counter-reset:n calc(var(--sel) + 1);content:"Streifen " counter(n)}
+
+/* ---- Insight ---- */
+.ins{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px clamp(16px,3vw,24px);display:grid;gap:16px}
+.ins h2{font-size:20px;line-height:1.2;margin:0;font-weight:600;display:flex;align-items:center;gap:10px}
+.ins h2::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--hl);box-shadow:0 0 0 4px color-mix(in srgb,var(--hl) 20%,transparent)}
+.ins ol{margin:0;padding:0;list-style:none;display:grid;gap:14px;counter-reset:st}
+.ins li.st{counter-increment:st;display:grid;gap:6px}
+.ins li.st>p{margin:0;font-size:15px}
+.ins li.st>p:first-child::before{content:counter(st) ". ";font-weight:600;color:var(--hl)}
+pre{margin:0;overflow-x:auto;background:var(--code);border-radius:6px;padding:10px 12px;font:13px/1.5 "JetBrains Mono",ui-monospace,monospace}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em}
+p code{background:var(--code);padding:1px 5px;border-radius:4px}
+pre .c{color:var(--mute)}pre .h{color:var(--hl);font-weight:500}
+.bars{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.lv::after{counter-reset:v var(--sel);content:counter(v)}
+.bh,.b{display:grid;grid-template-columns:2em minmax(0,1fr) 3.4em 3.2em 3em;align-items:center;gap:8px;font:13px/1 "JetBrains Mono",ui-monospace,monospace;color:var(--mute);
+  --d:max(var(--sel) - var(--i), var(--i) - var(--sel) - 1, 0);--f:calc(1 / (1 + var(--d) * var(--d) * .08));--fw:var(--f);transition:--f .7s cubic-bezier(.3,.7,.2,1)}
+.b span,.bh span:first-child{text-align:right}
+.bh{font-size:12px;color:var(--mute);margin:0 0 -6px;line-height:1.2}.bh span:nth-child(2){grid-column:span 2}.bh span:nth-child(n+3),.b em,.b b{text-align:right;font-style:normal;font-weight:400}
+.b b{grid-column:4;grid-row:1;color:var(--ink)}.b b::after{counter-reset:h var(--h);content:counter(h) " %"}
+.b em{grid-column:5;grid-row:1;color:var(--ink)}
+.b i{height:12px;border-radius:2px;background:var(--c);width:calc(var(--fw) * 100%)}
+.b::after{grid-column:3;grid-row:1;counter-reset:p round(var(--fw) * 100);content:counter(p) " %";text-align:right;font-variant-numeric:tabular-nums}
+.b:first-child i{opacity:.35}
+.small{font-size:13px;color:var(--mute);margin:0}
+.pre{width:100%;max-width:520px;display:grid;gap:10px;border-top:1px solid var(--line);padding-top:20px}
+.pre h2{font-size:20px;line-height:1.2;margin:0;font-weight:600}
+.pre h3{font-size:16px;margin:0;font-weight:600}
+.pgrid{display:grid;gap:14px}
+.pbox{border:1px solid var(--line);border-radius:10px;background:var(--chip);padding:14px;display:grid;gap:10px;align-content:start}
+.plist{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.plist li{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:999px;background:var(--bg);overflow:hidden}
+.plist li.on{border-color:var(--on);background:var(--on)}.plist li.on button{color:var(--onink)}
+.plist button{font:inherit;font-size:15px;color:var(--ink);background:none;border:0;cursor:pointer;min-height:40px;padding:6px 12px}
+.plist .x{padding:6px 10px 6px 4px;color:var(--mute);font-size:14px}
+.plist .x.sure{color:var(--hl);font-weight:600}
+.plist .fix{font-style:italic}
+.plist button:focus-visible{outline:3px solid var(--on);outline-offset:-3px}
+.plist .empty{border:0;background:none;color:var(--mute);font-size:14px;padding:4px 0}
+.psave{display:flex;gap:6px}
+.psave input{position:static;opacity:1;pointer-events:auto;flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+.psave input:focus-visible{outline:3px solid var(--on);outline-offset:1px}
+.psave button{font:inherit;font-weight:500;color:var(--onink);background:var(--on);border:0;border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}
+.psave button:focus-visible{outline:3px solid var(--on);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.stack{animation-play-state:paused!important;transition:none}.s,.b{transition:none}}
+</style>
+</head>
+<body>
+<main class="app">
+  <input type="radio" name="w" id="w0" class="w" aria-label="Streifen 1, Erde"><input type="radio" name="w" id="w1" class="w" aria-label="Streifen 2, Rost"><input type="radio" name="w" id="w2" class="w" aria-label="Streifen 3, Ocker"><input type="radio" name="w" id="w3" class="w" aria-label="Streifen 4, Sand"><input type="radio" name="w" id="w4" class="w" aria-label="Streifen 5, Oliv"><input type="radio" name="w" id="w5" class="w" checked aria-label="Streifen 6, Terrakotta"><input type="radio" name="w" id="w6" class="w" aria-label="Streifen 7, Umbra"><input type="radio" name="w" id="w7" class="w" aria-label="Streifen 8, Salbei"><input type="radio" name="w" id="w8" class="w" aria-label="Streifen 9, Ton"><input type="radio" name="w" id="w9" class="w" aria-label="Streifen 10, Moos"><input type="radio" name="w" id="w10" class="w" aria-label="Streifen 11, Khaki"><input type="radio" name="w" id="w11" class="w" aria-label="Streifen 12, Siena">
+  <header>
+    <h1>Erdige Streifen</h1>
+    <p class="lead">Zwölf einfarbige Bänder, gezeichnet nur mit CSS. Jeder Streifen wird an anderen Stellen dick und dünn. Das macht das Bild asymmetrisch, doch jede Schlange bleibt glatt, und keine kreuzt die andere. Tippe einen Streifen an, dann wird er zur großen Welle. Unter „Ton“ tanzen die Streifen zu Mikrofon oder Musik, jeder Streifen hört auf sein eigenes Frequenzband.</p>
+  </header>
+
+  <div class="grid">
+  <section class="left">
+    <div class="frame"><div class="stack">
+      <label for="w0" class="s" title="Erde" style="--i:0;--c:#3b2a20"></label>
+      <label for="w1" class="s" title="Rost" style="--i:1;--c:#9c3f1d"></label>
+      <label for="w2" class="s" title="Ocker" style="--i:2;--c:#c98f2b"></label>
+      <label for="w3" class="s" title="Sand" style="--i:3;--c:#d8c19a"></label>
+      <label for="w4" class="s" title="Oliv" style="--i:4;--c:#6b6b3a"></label>
+      <label for="w5" class="s" title="Terrakotta" style="--i:5;--c:#b5562f"></label>
+      <label for="w6" class="s" title="Umbra" style="--i:6;--c:#5b3a29"></label>
+      <label for="w7" class="s" title="Salbei" style="--i:7;--c:#8c9466"></label>
+      <label for="w8" class="s" title="Ton" style="--i:8;--c:#a4683f"></label>
+      <label for="w9" class="s" title="Moos" style="--i:9;--c:#4f5a33"></label>
+      <label for="w10" class="s" title="Khaki" style="--i:10;--c:#b4a57a"></label>
+      <label for="w11" class="s" title="Siena" style="--i:11;--c:#8a4b2a"></label>
+    </div></div>
+    <p class="now">Welle auf <b></b> · Pfeiltasten wechseln</p>
+
+    <div class="ctl">
+      <div class="row"><span>Bewegung</span>
+        <div class="chips">
+          <input type="radio" name="m" id="m0"><label for="m0">Ruhe</label>
+          <input type="radio" name="m" id="m1"><label for="m1">Welle</label>
+          <input type="radio" name="m" id="m2"><label for="m2">Verschieben</label>
+          <input type="radio" name="m" id="m3" checked><label for="m3">Beides</label>
+        </div>
+      </div>
+      <div class="row"><span>Ton</span>
+        <div class="chips">
+          <button type="button" id="mic">Mikrofon</button>
+          <label class="file" id="fileL">Audiodatei<input type="file" id="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.webm,audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/aac,audio/ogg,audio/flac"></label>
+          <button type="button" id="stop" hidden>Stopp</button>
+          <input type="checkbox" id="beat"><label for="beat" class="sw">Welle springt im Takt</label>
+        </div>
+        <div class="spec" aria-hidden="true"><i style="--c:#3b2a20"></i><i style="--c:#9c3f1d"></i><i style="--c:#c98f2b"></i><i style="--c:#d8c19a"></i><i style="--c:#6b6b3a"></i><i style="--c:#b5562f"></i><i style="--c:#5b3a29"></i><i style="--c:#8c9466"></i><i style="--c:#a4683f"></i><i style="--c:#4f5a33"></i><i style="--c:#b4a57a"></i><i style="--c:#8a4b2a"></i></div>
+        <audio id="aud" controls hidden></audio>
+        <p class="msg" id="msg" aria-live="polite">Das Mikrofon geht nur, wenn die Seite lokal oder über https läuft; in der Claude-Vorschau eine Audiodatei wählen oder einfach aufs Quadrat ziehen.</p>
+        <details class="aset">
+          <summary>Audio-Einstellungen</summary>
+          <div class="sets">
+            <div class="set"><label for="gain">Empfindlichkeit</label><div class="sc"><input type="range" id="gain" min="0.25" max="4" step="0.05" value="1.4"><output for="gain"></output></div></div>
+            <div class="set"><label for="react">Reaktion</label><div class="sc"><input type="range" id="react" min="0" max="1" step="0.05" value="0.3" aria-describedby="reactH"><output for="react"></output></div><small id="reactH">links schnell und zuckend, rechts weich und fließend</small></div>
+            <div class="set"><label for="eq">Equalizer</label><div class="sc"><input type="range" id="eq" min="0" max="1.5" step="0.05" value="0.8"><output for="eq"></output></div>
+              <div class="sc"><select id="eqDir" aria-label="Reihenfolge der Frequenzen"><option value="0">Bass oben</option><option value="1">Bass unten</option></select></div><small>Jeder Streifen schwillt mit seinem Frequenzband an.</small></div>
+            <div class="set"><label for="srcAsym">Asymmetrie</label><div class="sc"><select id="srcAsym"></select><input type="range" id="amtAsym" min="0" max="2" step="0.05" value="1" aria-label="Stärke Asymmetrie"><output for="amtAsym"></output></div></div>
+            <div class="set"><label for="srcWave">Große Welle</label><div class="sc"><select id="srcWave"></select><input type="range" id="amtWave" min="0" max="2" step="0.05" value="1" aria-label="Stärke große Welle"><output for="amtWave"></output></div></div>
+            <div class="set"><label for="srcLift">Heben</label><div class="sc"><select id="srcLift"></select><input type="range" id="amtLift" min="0" max="2" step="0.05" value="1" aria-label="Stärke Heben"><output for="amtLift"></output></div></div>
+            <div class="set"><label for="srcTempo">Tempo</label><div class="sc"><select id="srcTempo"></select><input type="range" id="amtTempo" min="0" max="3" step="0.05" value="1" aria-label="Stärke Tempo"><output for="amtTempo"></output></div></div>
+            <div class="set"><label for="amtHits">Schläge</label><div class="sc"><input type="range" id="amtHits" min="0" max="2" step="0.05" value="1" aria-describedby="hitsH"><output for="amtHits"></output></div><small id="hitsH">Kick lässt zucken und springen, Snare gibt einen Ruck, Hi-Hats lassen zittern</small></div>
+            <div class="set"><label for="beatS">Takt</label><div class="sc"><input type="range" id="beatS" min="0" max="1" step="0.05" value="0.5" aria-describedby="beatH"><output for="beatS"></output></div><small id="beatH">wie leicht ein Kick erkannt wird</small></div>
+            <button type="button" id="areset" class="lnk">Zurücksetzen</button>
+          </div>
+        </details>
+      </div>
+      <div class="row"><span>Muster</span>
+        <div class="chips">
+          <input type="radio" name="p" id="pA" checked><label for="pA">Strömung</label>
+          <input type="radio" name="p" id="pB"><label for="pB">Fächer</label>
+          <input type="radio" name="p" id="pC"><label for="pC">Bruch</label>
+        </div>
+      </div>
+      <div class="row"><span>Asymmetrie</span>
+        <div class="chips">
+          <input type="radio" name="u" id="u1"><label for="u1">Sanft</label>
+          <input type="radio" name="u" id="u2" checked><label for="u2">Deutlich</label>
+          <input type="radio" name="u" id="u3"><label for="u3">Extrem</label>
+        </div>
+      </div>
+      <div class="row"><span>Tempo</span>
+        <div class="chips">
+          <input type="radio" name="t" id="t1"><label for="t1">Langsam</label>
+          <input type="radio" name="t" id="t2" checked><label for="t2">Mittel</label>
+          <input type="radio" name="t" id="t3"><label for="t3">Schnell</label>
+        </div>
+      </div>
+      <div class="row"><span>Große Welle: Höhe</span>
+        <div class="chips">
+          <input type="radio" name="a" id="a1"><label for="a1">Flach</label>
+          <input type="radio" name="a" id="a2" checked><label for="a2">Mittel</label>
+          <input type="radio" name="a" id="a3"><label for="a3">Hoch</label>
+        </div>
+      </div>
+      <div class="row"><span>Große Welle: Anzahl</span>
+        <div class="chips">
+          <input type="radio" name="k" id="k1" checked><label for="k1">1</label>
+          <input type="radio" name="k" id="k2"><label for="k2">2</label>
+          <input type="radio" name="k" id="k3"><label for="k3">3</label>
+        </div>
+      </div>
+      <div class="row"><span>Extras</span>
+        <div class="chips">
+          <input type="checkbox" id="rot"><label for="rot" class="sw">Senkrecht</label>
+          <input type="checkbox" id="pause"><label for="pause" class="sw">Pause</label>
+        </div>
+      </div>
+    </div>
+    <section class="pre" aria-label="Presets">
+      <h2>Presets</h2>
+      <p class="msg" id="pstore">Speicherort wird geprüft …</p>
+      <div class="pgrid">
+        <div class="pbox" data-kind="visual">
+          <h3>Visual</h3>
+          <p class="small">Muster, Bewegung, Asymmetrie, Tempo, große Welle, gewählter Streifen, Senkrecht</p>
+          <ul class="plist" aria-label="Visual-Presets"></ul>
+          <form class="psave"><input type="text" maxlength="40" placeholder="Name, z. B. Abendrot" aria-label="Name für das Visual-Preset" required><button type="submit">Speichern</button></form>
+        </div>
+        <div class="pbox" data-kind="audio">
+          <h3>Audio</h3>
+          <p class="small">Empfindlichkeit, Reaktion, Equalizer, Zuordnungen, Takt</p>
+          <ul class="plist" aria-label="Audio-Presets"></ul>
+          <form class="psave"><input type="text" maxlength="40" placeholder="Name, z. B. Tanzfläche" aria-label="Name für das Audio-Preset" required><button type="submit">Speichern</button></form>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <aside class="ins" aria-label="Insight: wie die Streifen per CSS entstehen">
+    <h2>Insight: So entstehen die Streifen</h2>
+    <ol>
+      <li class="st"><p>Jeder Streifen ist eine ganze Ebene in <b>einer</b> Farbe. Spätere Ebenen liegen oben, sichtbar bleibt nur das Band bis zur nächsten Kante.</p>
+<pre><span class="c">/* 12× &lt;label class="s" style="--i:3; --c:#d8c19a"&gt; */</span>
+.s { position: absolute; inset: 0;
+     background: var(--c);
+     clip-path: polygon(<span class="c">/* 65 Punkte */</span>); }</pre></li>
+      <li class="st"><p>Der Trick gegen Kreuzungen: Nicht die Kanten wellen sich, sondern die <b>Dicke</b> jedes Streifens. Sie schwankt glatt, bleibt aber immer positiv:</p>
+<pre>dicke(x) = h · (1 + <span class="h">U</span> · m(x))      <span class="c">/* |m| &lt; 0.55 */</span>
+m(x) = (1 + e·(2x−1)) · Σ c·sin(θ + φ)
+       + τ·(2x−1)
+θ    = n·x + s·ph + b·sin(x + o)</pre>
+        <p class="small"><code>h</code> ist die Grunddicke, alle verschieden. <code>e</code> macht eine Seite ruhig und die andere laut, <code>τ</code> fächert einen Streifen zu einer Seite auf, <code>b</code> lässt die Wellenkämme schief kippen. Jeder Streifen mischt drei Wellen mit 1 bis 5 Bögen in eigener Stärke <code>c</code>.</p></li>
+      <li class="st"><p>Eine Kante ist die Summe der Dicken darüber. Weil alle Streifen dieselben drei <code>θ</code> nutzen, fasst der Generator die Summe vorab zu einem Zeiger pro Welle zusammen. Das CSS braucht deshalb pro Kante nur drei Sinusterme:</p>
+<pre>y(x) = --y + Feld(x) + f·A·sin(ph + k·x)
+  + <span class="h">U</span> · ( L·(2x−1)
+  + Σ R·sin(θ + P) + (2x−1)·Q·sin(θ + T) )</pre>
+        <p class="small">Ein Prüfskript rechnet beide Wege nach: Summe der Dicken und Zeiger stimmen auf 10⁻¹³ % überein, und das dünnste Band bleibt auch bei „Extrem“ dicker als 0,5 %.</p></li>
+      <li class="st"><p>Die große Welle kommt beim Antippen dazu und wird nach außen weich gedämpft. <code>--d</code> ist der Abstand zum gewählten Streifen, <code>--f</code> wie stark die Kante mitgeht.</p>
+<pre>--d: max(var(--sel) - var(--i),
+         var(--i) - var(--sel) - 1, 0);
+--f: calc(<span class="h">1 / (1 + d² · 0.08)</span>);</pre>
+        <div class="bh"><span>#</span><span>große Welle, live</span><span>Dicke</span><span>Wellen</span></div>
+        <ul class="bars" aria-label="Mitbewegung der Kante über jedem Streifen, live">
+          <li class="b" style="--i:0;--c:#3b2a20"><span>1</span><i></i><b></b><em></em></li>
+          <li class="b" style="--i:1;--c:#9c3f1d"><span>2</span><i></i><b></b><em></em></li>
+          <li class="b" style="--i:2;--c:#c98f2b"><span>3</span><i></i><b></b><em></em></li>
+          <li class="b" style="--i:3;--c:#d8c19a"><span>4</span><i></i><b></b><em></em></li>
+          <li class="b" style="--i:4;--c:#6b6b3a"><span>5</span><i></i><b></b><em></em></li>
+          <li class="b" style="--i:5;--c:#b5562f"><span>6</span><i></i><b></b><em></em></li>
+          <li class="b" style="--i:6;--c:#5b3a29"><span>7</span><i></i><b></b><em></em></li>
+          <li class="b" style="--i:7;--c:#8c9466"><span>8</span><i></i><b></b><em></em></li>
+          <li class="b" style="--i:8;--c:#a4683f"><span>9</span><i></i><b></b><em></em></li>
+          <li class="b" style="--i:9;--c:#4f5a33"><span>10</span><i></i><b></b><em></em></li>
+          <li class="b" style="--i:10;--c:#b4a57a"><span>11</span><i></i><b></b><em></em></li>
+          <li class="b" style="--i:11;--c:#8a4b2a"><span>12</span><i></i><b></b><em></em></li>
+        </ul>
+        <p class="small">Dicke ist die Grunddicke <code>h</code>, Wellen die Bogenzahl der stärksten Welle des Streifens. Beides ändert sich mit dem Muster. Beim Wechsel gleiten alle Werte über <code>@property</code>-Übergänge ineinander.</p></li>
+      <li class="st"><p>Für die Bewegung wird nur die Phase animiert. Mit <code>@property</code> kennt der Browser ihren Typ und kann sie interpolieren, das Polygon rechnet jedes Bild neu.</p>
+<pre>@property --ph { syntax: "&lt;angle&gt;";
+  inherits: true; initial-value: 0deg; }
+@keyframes flow { to { --ph: 360deg; } }</pre>
+        <p class="small">Alle Faktoren vor <code>ph</code> sind ganze Zahlen. Nach 360° stehen deshalb alle Wellen wieder am Anfang, und die Schleife läuft ohne Sprung.</p></li>
+      <li class="st"><p>Ton ist der einzige Teil mit JavaScript. Es zerlegt den Klang mit der Web Audio API in 12 Frequenzbänder, eines pro Streifen, erkennt Kick, Snare und Hi-Hats und setzt nur CSS-Variablen. Die CSS-Animationen sind dann aus, gezeichnet wird weiter ausschließlich in CSS.</p>
+<pre><span class="c">// Equalizer: Streifen j wird um seinen Pegel dicker,</span>
+<span class="c">// an seiner eigenen Stelle der Breite (Buckel ≥ 0)</span>
+plus_j(x) = eq · pegel_j · (1 + 0.95·cos(x − ort_j))
+<span class="c">// jede Kante = Summe darüber → 3 Zahlen pro Kante,</span>
+<span class="c">// alles geteilt durch 1 + Gesamtzuwachs: Höhe bleibt gleich</span>
+y'(x) = <span class="h">(y(x) + s(x)) / (1 + W(x))</span>
+
+<span class="c">// Schläge: kurze Impulse, die schnell abklingen</span>
+Kick  → --ab, --lift, --au   <span class="c">// Welle springt, Stoff zuckt</span>
+Snare → --ph += 38°, --G1    <span class="c">// Ruck, ganzer Stoff biegt sich</span>
+Hats  → --G2                 <span class="c">// feines Zittern</span>
+
+st.style.setProperty("--au", …);   <span class="c">// Asymmetrie</span>
+st.style.setProperty("--ab", …);   <span class="c">// große Welle</span>
+st.style.setProperty("--lift", …); <span class="c">// Heben</span>
+st.style.setProperty("--ph", …);   <span class="c">// Tempo: ohne Ton 0</span>
+
+.s { --V: <span class="h">min(1.6, var(--U) * var(--au))</span>; }</pre>
+        <p class="small">Der Equalizer macht Streifen dicker und teilt dann alles durch denselben positiven Faktor. Die Reihenfolge bleibt, nichts kreuzt sich, und kein Streifen läuft mehr aus dem Bild. Die Pegel haben eine feste Bezugsgröße statt einer automatischen Verstärkung je Band, deshalb bleiben leise Stellen ruhig. Das <code>min()</code> hält die Asymmetrie im geprüften Bereich. Unter „Audio-Einstellungen“ wählst du für Asymmetrie, große Welle, Heben und Tempo je eine Quelle und Stärke. Bei Stille kommen die Streifen zur Ruhe und liegen fast flach.</p></li>
+      <li class="st"><p>Presets speichern nur Zustände, kein Aussehen: welche Radio-Felder angehakt sind und welche Werte die Regler haben. Visual und Audio liegen getrennt, so lässt sich jedes Bild mit jeder Klangsteuerung kombinieren.</p>
+<pre>{ "m": "m3", "p": "pC", "u": "u3", "w": "w6", … }  <span class="c">// Visual</span>
+{ "gain": 2, "react": 0.1, "eq": 1.2, … }         <span class="c">// Audio</span></pre>
+        <p class="small">In Claude landen sie privat in deinem Konto und sind auf allen deinen Geräten da. Lokal geöffnet bleiben sie in diesem Browser.</p></li>
+      <li class="st"><p>Die Auswahl merkt sich ein verstecktes Radio-Feld. Das Klicken übernimmt das <code>&lt;label&gt;</code> selbst.</p>
+<pre>.app:has(#w<span class="h lv"></span>:checked) { --sel: <span class="h lv"></span>; }</pre></li>
+    </ol>
+  </aside>
+  </div>
+</main>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const app = document.querySelector(".app"), st = document.querySelector(".stack");
+  const stripes = [...document.querySelectorAll(".s")], radios = [...document.querySelectorAll(".w")];
+  const specBars = [...document.querySelectorAll(".spec i")];
+  const mic = $("mic"), file = $("file"), fileL = $("fileL"), stopB = $("stop"), aud = $("aud"), msg = $("msg");
+  const pause = $("pause"), beat = $("beat");
+
+  /* ---------- Einstellungen ---------- */
+  const SOURCES = [["laut", "Lautstärke"], ["bass", "Bass"], ["mitte", "Mitte"], ["hoehen", "Höhen"], ["aus", "Aus"]];
+  const DEF = { gain: 1.4, amtHits: 1, react: .5, eq: .8, eqDir: "0", srcAsym: "laut", amtAsym: 1, srcWave: "bass", amtWave: 1,
+                srcLift: "bass", amtLift: 1, srcTempo: "mitte", amtTempo: 1, beatS: .5 };
+  for (const id of ["srcAsym", "srcWave", "srcLift", "srcTempo"]) {
+    for (const [v, t] of SOURCES) { const o = document.createElement("option"); o.value = v; o.textContent = t; $(id).append(o); }
+  }
+  const KEY = "css-stripex-audio";
+  const set = {};
+  const show = (id) => {
+    const el = $(id), out = document.querySelector(`output[for="${id}"]`);
+    if (out) out.textContent = id === "react" ? (el.value < .34 ? "schnell" : el.value > .66 ? "weich" : "mittel") : Number(el.value).toFixed(2).replace(".", ",");
+  };
+  const read = () => {
+    for (const k in DEF) { const el = $(k); set[k] = typeof DEF[k] === "number" ? parseFloat(el.value) : el.value; show(k); }
+    specBars.forEach((b) => b.style.removeProperty("--v"));
+    try { localStorage.setItem(KEY, JSON.stringify(set)); } catch (e) {}
+  };
+  const load = (obj) => { for (const k in DEF) { const v = obj && k in obj ? obj[k] : DEF[k]; $(k).value = v; } read(); };
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+  load(saved);
+  for (const k in DEF) $(k).addEventListener("input", read);
+  $("areset").addEventListener("click", () => load(null));
+
+  /* ---------- Audio-Kette ---------- */
+  let ctx = null, an = null, data = null, src = null, elSrc = null, stream = null, raf = 0, last = 0;
+  const ensureCtx = () => {               // muss in einem Klick laufen, sonst bleibt der Ton stumm
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      an = ctx.createAnalyser(); an.fftSize = 4096; an.smoothingTimeConstant = .5;
+      data = new Uint8Array(an.frequencyBinCount);
+      ctx.onstatechange = () => { if (ctx.state === "running" && msg.dataset.wait) { msg.textContent = msg.dataset.wait; delete msg.dataset.wait; } };
+    }
+    if (ctx.state !== "running") ctx.resume().catch(() => {});
+  };
+  fileL.addEventListener("pointerdown", ensureCtx);
+  fileL.addEventListener("keydown", ensureCtx);
+  document.addEventListener("pointerdown", () => { if (ctx && ctx.state !== "running") ctx.resume().catch(() => {}); });
+  aud.addEventListener("play", () => { ensureCtx(); });
+
+  /* 12 Bänder, logarithmisch von 40 Hz bis 12 kHz */
+  const EDGES = Array.from({ length: 13 }, (_, i) => 40 * Math.pow(12000 / 40, i / 12));
+  const env = new Array(12).fill(0);
+  const G = { laut: 0, bass: 0, mitte: 0, hoehen: 0, aus: 0 };
+  const ORT = Array.from({ length: 12 }, (_, j) => ((j * 0.41 + .12) % 1) * 2 * Math.PI);   // wo der Streifen anschwillt
+  let kS = 0, sS = 0, ph = 0, jolt = 0, au = 1, ab = 1, lift = 0, kick = 0, snare = 0, hats = 0, lastKick = 0, lastSnare = 0;
+  let prevLow = null, prevHigh = null;
+  const fluxLow = [], eHigh = [];
+  const follow = (cur, tgt, up, down) => Math.abs(tgt - cur) < .002 ? tgt : cur + (tgt - cur) * (tgt > cur ? up : down);
+  const median = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[s.length >> 1] : 0; };
+
+  /* Rohwerte je Band: Byte-Mittel (dB-Skala) und lineare Energie */
+  const bands = () => {
+    const hz = ctx.sampleRate / 2 / data.length, raw = [], lin = [];
+    for (let b = 0; b < 12; b++) {
+      const lo = Math.floor(EDGES[b] / hz), hi = Math.max(lo, Math.ceil(EDGES[b + 1] / hz));
+      let s = 0, e = 0, n = 0;
+      for (let i = lo; i <= Math.min(hi, data.length - 1); i++) { s += data[i]; e += Math.pow(10, (data[i] / 255 * 70 - 100) / 10); n++; }
+      raw.push(n ? s / n / 255 : 0); lin.push(n ? e / n : 0);
+    }
+    return [raw, lin];
+  };
+  /* Pegel 0..1 mit fester Bezugsgröße: leise bleibt leise, laut wird laut.
+     Die leichte Anhebung nach oben gleicht aus, dass Höhen von Natur aus schwächer sind. */
+  const level = (r, b) => Math.pow(Math.min(1, Math.max(0, (r * set.gain + .035 * b - .35) / .9)), 1.4);
+
+  let vel = 0, act = 0; const hits = [];
+  const tick = (t) => {
+    raf = requestAnimationFrame(tick);
+    const dt = last ? Math.min(.1, (t - last) / 1000) : 0; last = t;
+    if (pause.checked) return;
+    an.getByteFrequencyData(data);
+    const [raw, lin] = bands();
+    const up = .75 - .55 * set.react, down = .3 - .26 * set.react;   // Reaktion: schnell ↔ weich
+    for (let b = 0; b < 12; b++) env[b] = follow(env[b], level(raw[b], b), up, down);
+    const mean = (a, z) => { let s = 0; for (let i = a; i < z; i++) s += env[i]; return s / (z - a); };
+    G.bass = mean(0, 3); G.mitte = mean(3, 8); G.hoehen = mean(8, 12); G.laut = mean(0, 12);
+
+    /* ---- Schläge erkennen ---- */
+    const H = set.amtHits;
+    // Kick: Anstieg im tiefsten Bass (40–100 Hz) deutlich über dem üblichen Anstieg
+    const low = raw[0] + raw[1];
+    const fl = prevLow === null ? 0 : Math.max(0, low - prevLow) * set.gain; prevLow = low;
+    fluxLow.push(fl); if (fluxLow.length > 45) fluxLow.shift();
+    const kSens = 3.4 - 1.8 * set.beatS;
+    const isKick = fl > median(fluxLow) * kSens + .1 && t - lastKick > 220 && G.bass > .05;
+    if (isKick) { lastKick = t; kick = 1; }
+    // Snare/Clap: Energie in 1,8–7,4 kHz springt auf ein Vielfaches
+    const hi = lin[8] + lin[9] + lin[10];
+    eHigh.push(hi); if (eHigh.length > 4) eHigh.shift();
+    const base = eHigh.length > 3 ? (eHigh[0] + eHigh[1] + eHigh[2]) / 3 : hi;
+    const isSnare = hi / (base + 1e-12) > 4 && level(raw[9], 9) > .08 && t - lastSnare > 180;
+    if (isSnare) { lastSnare = t; snare = 1; }
+    // Hi-Hats: schnelles Flackern der obersten Bänder
+    const hh = prevHigh === null ? 0 : Math.max(0, raw[10] + raw[11] - prevHigh) * set.gain * 6; prevHigh = raw[10] + raw[11];
+    hats = follow(hats, Math.min(1, hh), .8, .15);
+    const fall = Math.pow(.82, dt * 60);
+    kick *= fall; snare *= fall;
+    const sm = (c, x, a, r) => c + (x - c) * (1 - Math.pow(1 - (x > c ? a : r), dt * 60));
+    kS = sm(kS, kick, .22, .07); sS = sm(sS, snare, .2, .06);   // Schläge weich: ~70 ms an, ~250 ms aus
+
+    /* Spektrum-Anzeige: Balken k = Streifen k */
+    const rev = set.eqDir === "1";
+    specBars.forEach((bar, k) => bar.style.setProperty("--v", env[rev ? 11 - k : k].toFixed(3)));
+
+    /* Equalizer: Streifen schwellen an, die Gesamthöhe bleibt gleich.
+       Kante k = Summe der Zuwächse darüber; CSS teilt alles durch (1 + Gesamtzuwachs(x)). */
+    const c0 = [0], c1 = [0], c2 = [0];
+    for (let k = 1; k <= 12; k++) {
+      const j = k - 1, lvl = env[rev ? 11 - j : j] * set.eq * 8.33;       // % der Höhe
+      c0.push(c0[k - 1] + lvl); c1.push(c1[k - 1] + lvl * .95 * Math.cos(ORT[j])); c2.push(c2[k - 1] + lvl * .95 * Math.sin(ORT[j]));
+    }
+    for (let k = 1; k < 12; k++) {
+      const s = stripes[k].style;
+      s.setProperty("--s0", c0[k].toFixed(3) + "%");
+      s.setProperty("--s1", c1[k].toFixed(3) + "%");
+      s.setProperty("--s2", c2[k].toFixed(3) + "%");
+    }
+    st.style.setProperty("--W0", (c0[12] / 100).toFixed(4));
+    st.style.setProperty("--W1", (c1[12] / 100).toFixed(4));
+    st.style.setProperty("--W2", (c2[12] / 100).toFixed(4));
+
+    /* ---- Zuordnungen: Dauerpegel + Schläge ---- */
+    const q = (srcKey) => G[set[srcKey]] || 0;
+    au = .15 + 2.2 * set.amtAsym * Math.pow(q("srcAsym"), .8) + .55 * H * kS;           // Kick: kurzes Zucken
+    ab = Math.min(1.3, set.amtWave * (.85 * q("srcWave") + .6 * H * kS));               // Kick: Welle springt hoch
+    lift = -3.2 * Math.min(1, set.srcLift === "aus" ? 0 : set.amtLift * Math.max(.6 * H * kS, q("srcLift") * .35));
+    if (isKick || isSnare) hits.push(t); while (hits.length && t - hits[0] > 2000) hits.shift();
+    act = sm(act, Math.min(1, hits.length / 2 / 5), .04, .02);   // Schläge pro Sekunde → Dichte 0..1
+    const dur = parseFloat(getComputedStyle(app).getPropertyValue("--dur")) || 6;
+    const velT = 360 / dur * set.amtTempo * 1.5 * (.25 * Math.min(1, G.laut * 10) + 5.5 * Math.pow(q("srcTempo"), 2.6) + 1.8 * act + 2.6 * H * kS + 1.4 * H * sS);
+    vel = sm(vel, velT, .12, .05);   // Tempo weich, aber dynamisch
+    const step = Math.min(jolt, jolt * .25 + .5);                                          // Snare: Ruck in der Phase
+    jolt -= step;
+    ph = (ph + step + vel * dt) % 360;          // ohne Ton: kein Tempo
+
+    st.style.setProperty("--ph", ph.toFixed(2) + "deg");
+    st.style.setProperty("--au", au.toFixed(3));
+    st.style.setProperty("--ab", ab.toFixed(3));
+    st.style.setProperty("--lift", lift.toFixed(3) + "%");
+    st.style.setProperty("--G1", (3 + 2.2 * H * sS).toFixed(3) + "%");                 // Snare: ganzer Stoff biegt sich
+    st.style.setProperty("--G2", (1.6 + .3 * H * hats).toFixed(3) + "%");                // Hi-Hats: feines Zittern
+
+    if (isKick && beat.checked) {
+      const cur = radios.findIndex((r) => r.checked);
+      let nx = cur + (Math.random() < .5 ? -1 : 1) * (1 + Math.floor(Math.random() * 2));
+      if (nx < 1 || nx > 11) nx = cur + (cur < 6 ? 2 : -2);
+      radios[Math.max(1, Math.min(11, nx))].checked = true;
+    }
+  };
+
+  const start = (node) => {
+    stopAll(false);
+    src = node; src.connect(an);
+    if (!app.classList.contains("audio")) {
+      const cs = getComputedStyle(st);
+      ph = parseFloat(cs.getPropertyValue("--ph")) || 0;
+      lift = parseFloat(cs.getPropertyValue("--lift")) || 0;
+    }
+    app.classList.add("audio"); stopB.hidden = false; last = 0;
+    raf = requestAnimationFrame(tick);
+  };
+  const stopAll = (reset) => {
+    cancelAnimationFrame(raf);
+    if (src) { try { src.disconnect(an); } catch (e) {} src = null; }
+    if (stream) { stream.getTracks().forEach((tr) => tr.stop()); stream = null; }
+    if (reset) {
+      aud.pause(); aud.hidden = true;
+      app.classList.remove("audio"); stopB.hidden = true;
+      ["--ph", "--au", "--ab", "--lift", "--W0", "--W1", "--W2", "--G1", "--G2"].forEach((p) => st.style.removeProperty(p));
+      kick = snare = hats = jolt = 0; prevLow = prevHigh = null; fluxLow.length = eHigh.length = 0;
+      stripes.forEach((s) => ["--s0", "--s1", "--s2"].forEach((p) => s.style.removeProperty(p)));
+      specBars.forEach((b) => b.style.removeProperty("--v"));
+      env.fill(0); msg.textContent = "Ton aus.";
+    }
+  };
+  const say = (text) => {
+    if (ctx && ctx.state !== "running") { msg.dataset.wait = text; msg.textContent = "Tippe einmal irgendwo auf die Seite oder auf ▶, um den Ton freizugeben."; }
+    else msg.textContent = text;
+  };
+
+  mic.addEventListener("click", () => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      msg.textContent = "Hier gibt es kein Mikrofon: Die Seite muss über https oder localhost laufen. Du kannst eine Audiodatei wählen.";
+      return;
+    }
+    ensureCtx();
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then((s) => {
+      aud.pause(); aud.hidden = true;
+      start(ctx.createMediaStreamSource(s)); stream = s;
+      say("Mikrofon hört zu. Sprich, klatsch oder spiel Musik.");
+    }).catch((e) => {
+      msg.textContent = "Kein Zugriff aufs Mikrofon (" + e.name + "). In der Claude-Vorschau ist es gesperrt: Öffne die Seite lokal oder über https, oder wähle eine Audiodatei.";
+    });
+  });
+
+  const AUDIO = /\.(mp3|wav|m4a|aac|ogg|oga|opus|flac|webm)$/i;
+  const playFile = (f) => {
+    if (!f) return;
+    if (!(f.type || "").startsWith("audio/") && !AUDIO.test(f.name)) {
+      msg.textContent = "„" + f.name + "“ ist keine Audiodatei. Geht: MP3, WAV, M4A, AAC, OGG, FLAC.";
+      return;
+    }
+    ensureCtx();
+    if (aud.src) URL.revokeObjectURL(aud.src);
+    aud.src = URL.createObjectURL(f); aud.hidden = false;
+    if (!elSrc) { elSrc = ctx.createMediaElementSource(aud); elSrc.connect(ctx.destination); }   // bleibt hörbar
+    start(elSrc);
+    say("Spielt: " + f.name);
+    aud.play().catch(() => { msg.textContent = "Bereit: " + f.name + ". Zum Abspielen auf ▶ tippen."; });
+  };
+  file.addEventListener("change", () => { playFile(file.files && file.files[0]); file.value = ""; });
+  aud.addEventListener("error", () => { if (aud.getAttribute("src")) msg.textContent = "Dieses Format kann der Browser nicht abspielen. MP3 oder WAV gehen überall."; });
+  const frame = document.querySelector(".frame");
+  frame.addEventListener("dragover", (e) => { e.preventDefault(); frame.classList.add("drop"); });
+  frame.addEventListener("dragleave", () => frame.classList.remove("drop"));
+  frame.addEventListener("drop", (e) => { e.preventDefault(); frame.classList.remove("drop"); playFile(e.dataTransfer && e.dataTransfer.files[0]); });
+  stopB.addEventListener("click", () => stopAll(true));
+}
+</script>
+<script>
+{
+  /* ---------- Presets: Visual und Audio getrennt ---------- */
+  const $ = (id) => document.getElementById(id);
+  const VGROUPS = ["m", "p", "u", "t", "a", "k", "w"];
+  const AKEYS = ["gain", "amtHits", "react", "eq", "eqDir", "srcAsym", "amtAsym", "srcWave", "amtWave", "srcLift", "amtLift", "srcTempo", "amtTempo", "beatS"];
+  const BUILTIN = {
+    visual: [
+      ["Ruhige See", { m: "m1", p: "pB", u: "u1", t: "t1", a: "a1", k: "k1", w: "w5", rot: false }],
+      ["Sturm", { m: "m3", p: "pC", u: "u3", t: "t3", a: "a3", k: "k2", w: "w6", rot: false }],
+      ["Sediment", { m: "m2", p: "pA", u: "u2", t: "t1", a: "a2", k: "k1", w: "w4", rot: true }],
+    ],
+    audio: [
+      ["Standard", { gain: 1.4, amtHits: 1, react: .5, eq: .8, eqDir: "0", srcAsym: "laut", amtAsym: 1, srcWave: "bass", amtWave: 1, srcLift: "bass", amtLift: 1, srcTempo: "mitte", amtTempo: 1, beatS: .5, beat: true }],
+      ["Tanzfläche", { gain: 1.8, amtHits: 1.7, react: .1, eq: 1.2, eqDir: "0", srcAsym: "laut", amtAsym: 1.4, srcWave: "bass", amtWave: 1.5, srcLift: "bass", amtLift: 1.6, srcTempo: "laut", amtTempo: 1.5, beatS: .8, beat: true }],
+      ["Ambient", { gain: 1.9, amtHits: .3, react: .85, eq: .6, eqDir: "1", srcAsym: "mitte", amtAsym: 1, srcWave: "laut", amtWave: .6, srcLift: "aus", amtLift: 0, srcTempo: "laut", amtTempo: .6, beatS: .2, beat: false }],
+    ],
+  };
+
+  const getVisual = () => {
+    const o = {};
+    for (const g of VGROUPS) { const r = document.querySelector(`input[name="${g}"]:checked`); if (r) o[g] = r.id; }
+    o.rot = $("rot").checked;
+    return o;
+  };
+  const setVisual = (o) => {
+    for (const g of VGROUPS) { const el = o && typeof o[g] === "string" && $(o[g]); if (el && el.name === g) el.checked = true; }
+    if (o && typeof o.rot === "boolean") $("rot").checked = o.rot;
+  };
+  const getAudio = () => {
+    const o = {};
+    for (const k of AKEYS) { const el = $(k); o[k] = el.tagName === "SELECT" ? el.value : parseFloat(el.value); }
+    o.beat = $("beat").checked;
+    return o;
+  };
+  const setAudio = (o) => {
+    for (const k of AKEYS) if (o && k in o) $(k).value = o[k];
+    if (o && typeof o.beat === "boolean") $("beat").checked = o.beat;
+    $("gain").dispatchEvent(new Event("input"));        // Audio-Skript liest alle Werte neu
+  };
+  const IO = { visual: [getVisual, setVisual], audio: [getAudio, setAudio] };
+  const same = (a, b) => JSON.stringify(Object.keys(a).sort().map((k) => [k, a[k]])) === JSON.stringify(Object.keys(b).sort().map((k) => [k, b[k]]));
+
+  /* ---------- Speicher: Claude-Konto (db) oder dieser Browser ---------- */
+  const slug = (name) => name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "preset";
+  const LKEY = (kind) => "css-stripex-presets-" + kind;
+  const local = {
+    where: "in diesem Browser",
+    all(kind) { try { return JSON.parse(localStorage.getItem(LKEY(kind)) || "{}"); } catch (e) { return {}; } },
+    async save(kind, name, data) { const a = this.all(kind); a[slug(name)] = { name, data, at: Date.now() }; localStorage.setItem(LKEY(kind), JSON.stringify(a)); render(kind, this.all(kind)); },
+    async del(kind, id) { const a = this.all(kind); delete a[id]; localStorage.setItem(LKEY(kind), JSON.stringify(a)); render(kind, this.all(kind)); },
+    watch(kind) { render(kind, this.all(kind)); },
+  };
+  let store = local;
+  const items = { visual: {}, audio: {} };
+
+  const note = $("pstore");
+  const setNote = (t) => { note.textContent = t; };
+
+  /* ---------- Anzeige ---------- */
+  const boxes = {};
+  document.querySelectorAll(".pbox").forEach((b) => { boxes[b.dataset.kind] = b; });
+  const chip = (kind, label, data, id, fixed) => {
+    const li = document.createElement("li");
+    const b = document.createElement("button"); b.type = "button"; b.textContent = label;
+    if (fixed) b.classList.add("fix");
+    b.title = fixed ? "Vorlage laden" : "Preset laden";
+    b.addEventListener("click", () => { IO[kind][1](data); mark(); });
+    li.append(b);
+    li._data = data;
+    if (!fixed) {
+      const x = document.createElement("button"); x.type = "button"; x.className = "x"; x.textContent = "×";
+      x.setAttribute("aria-label", "„" + label + "“ löschen");
+      let t = 0;
+      x.addEventListener("click", () => {
+        if (!x.classList.contains("sure")) {
+          x.classList.add("sure"); x.textContent = "löschen?"; clearTimeout(t);
+          t = setTimeout(() => { x.classList.remove("sure"); x.textContent = "×"; }, 3000);
+          return;
+        }
+        store.del(kind, id).catch(() => setNote("Löschen hat nicht geklappt. Bitte noch einmal versuchen."));
+      });
+      li.append(x);
+    }
+    return li;
+  };
+  const render = (kind, map) => {
+    items[kind] = map;
+    const ul = boxes[kind].querySelector(".plist"); ul.textContent = "";
+    for (const [n, d] of BUILTIN[kind]) ul.append(chip(kind, n, d, null, true));
+    const own = Object.entries(map).sort((a, b) => a[1].name.localeCompare(b[1].name, "de"));
+    for (const [id, v] of own) if (v && v.data) ul.append(chip(kind, String(v.name), v.data, id, false));
+    if (!own.length) { const li = document.createElement("li"); li.className = "empty"; li.textContent = "Noch keine eigenen."; ul.append(li); }
+    mark();
+  };
+  const mark = () => {           // aktives Preset hervorheben
+    for (const kind in boxes) {
+      const now = IO[kind][0]();
+      boxes[kind].querySelectorAll(".plist li").forEach((li) => li.classList.toggle("on", !!li._data && same({ ...IO[kind][0](), ...li._data }, now)));
+    }
+  };
+  document.querySelector(".app").addEventListener("change", mark);
+  document.querySelector(".app").addEventListener("input", (e) => { if (!e.target.closest(".psave")) mark(); });
+
+  for (const kind in boxes) {
+    const f = boxes[kind].querySelector(".psave"), inp = f.querySelector("input");
+    f.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = inp.value.trim(); if (!name) return;
+      store.save(kind, name, IO[kind][0]()).then(() => { inp.value = ""; setNote("„" + name + "“ gespeichert " + store.where + "."); })
+        .catch(() => setNote("Speichern hat nicht geklappt. Bitte noch einmal versuchen."));
+    });
+  }
+
+  local.watch("visual"); local.watch("audio");
+  setNote("Eigene Presets werden " + local.where + " gespeichert.");
+
+  /* In Claude: privat im Konto speichern, auf allen Geräten */
+  if (window.claude && typeof window.claude.use === "function") {
+    Promise.all([window.claude.use("db"), window.claude.use("user")]).then(async ([db, user]) => {
+      if (!db || !user) return;
+      const uid = await user.id();
+      if (!uid) return;
+      const col = (kind) => "data/users/" + uid + "/lists/" + kind;
+      const acct = {
+        where: "privat in deinem Claude-Konto",
+        save: (kind, name, data) => db.doc(col(kind) + "/" + slug(name)).set({ name, data, at: Date.now() }),
+        del: (kind, id) => db.doc(col(kind) + "/" + id).delete(),
+      };
+      for (const kind of ["visual", "audio"]) {
+        db.collection(col(kind)).onSnapshot((snap) => {
+          const map = {};
+          snap.docs.forEach((d) => { const v = d.data(); if (v && v.data) map[d.id] = v; });
+          render(kind, map);
+        }, () => setNote("Die gespeicherten Presets ließen sich nicht laden."));
+      }
+      store = acct;
+      setNote("Eigene Presets werden privat in deinem Claude-Konto gespeichert und sind auf allen deinen Geräten da.");
+    }).catch(() => {});
+  }
+}
+</script>
+</body>
+</html>
